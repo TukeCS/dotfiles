@@ -1,5 +1,5 @@
 -- ~/.config/nvim/init.lua
--- Rust / Zig / Python Neovim config (Neovim 0.11+)
+-- Rust / Zig / Python / C Neovim config (Neovim 0.11+)
 --
 -- Build/run keys (picked automatically from the file / project):
 --            Rust (Cargo.toml)       Zig (build.zig)                  Zig (single file)        Python
@@ -7,12 +7,19 @@
 --   F6 run   cargo run --release     zig build run -Doptimize=...      zig run -O ReleaseFast    run file
 --   F7 test  cargo test              zig build test                    zig test                  pytest
 --   F8 lint  cargo clippy            zig fmt --check .                 zig ast-check             ruff check
+--
+--            C (Makefile)            C (single file)
+--   F5 build make -j                 cc -Wall -Wextra -g file -o name
+--   F6 run   make run                build, then ./name
+--   F7 test  make test               (none)
+--   F8 lint  clang-tidy file         clang-tidy file
 --   q        (in the output window) close it
+-- C: <space>ch switch between .c and .h   clangd needs compile_commands.json (bear -- make) or compile_flags.txt
 --
 -- Getting around files:
 --   <space><space> / <space>ff  fuzzy-find a file in the project    <space>fr  recent files
 --   <space>fg  grep the project      <space>/  search this file     <space>,   open buffers
---   <space>e   sidebar file tree     -  oil (edit the folder like text; g? for help)
+--   <space>e   sidebar file tree (opens on startup; ? inside it lists its keys)     -  oil (edit the folder like text; g? for help)
 --   <space>h   pin file (harpoon)    <space>1..5  jump to pinned    <space>H   pin menu
 --   Shift+h / Shift+l  prev/next buffer   <space>bd close buffer    s  flash-jump on screen
 --   gd / gR / gI / gy  definition / references / implementation / type     <C-o> / <C-i> jump back / forward
@@ -27,6 +34,7 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 vim.g.zig_fmt_autosave = 0     -- zls formats on save instead (avoids double formatting)
+vim.g.c_syntax_for_h = 1       -- .h files are C, not C++
 
 local o = vim.opt
 o.number = true
@@ -99,7 +107,8 @@ vim.api.nvim_create_autocmd("BufReadPost", {
 
 -- Project root for the current buffer (falls back to the cwd)
 local function project_root()
-  return vim.fs.root(0, { ".git", "Cargo.toml", "build.zig", "pyproject.toml", "setup.py" })
+  return vim.fs.root(0, { ".git", "Cargo.toml", "build.zig", "pyproject.toml", "setup.py",
+                          "Makefile", "compile_commands.json", "compile_flags.txt" })
     or vim.fn.getcwd()
 end
 
@@ -136,11 +145,45 @@ local function cargo_project(root)
   }
 end
 
+local function c_lint(file)
+  if vim.fn.executable("clang-tidy") == 0 then
+    return { "sh", "-c", "echo 'clang-tidy not installed (sudo pacman -S clang)'" }
+  end
+  if file == "" then return { "sh", "-c", "echo 'Open a .c file to lint it'" } end
+  return { "clang-tidy", file }
+end
+
+local function make_project(root, file)
+  local tidy = c_lint(file)
+  return root, {
+    build = { "make", "-j" },
+    run   = { "make", "-j", "run" },
+    test  = { "make", "test" },
+    lint  = tidy,
+  }
+end
+
 -- Returns: working directory, table of commands
 local function detect_tasks()
   local file = vim.api.nvim_buf_get_name(0)
   local dir = vim.fs.dirname(file)
   local ft = vim.bo.filetype
+
+  if ft == "c" or ft == "cpp" or ft == "make" then
+    local root = vim.fs.root(0, "Makefile")
+    if root then return make_project(root, ft ~= "make" and file or "") end
+    if ft == "make" then return nil end
+    local cc = ft == "cpp" and "c++" or "cc"         -- lone .c file, no Makefile
+    local exe = vim.fn.fnamemodify(file, ":t:r")
+    local compile = string.format("%s -Wall -Wextra -g %s -o %s -lm",
+      cc, vim.fn.shellescape(file), vim.fn.shellescape(exe))
+    return dir, {
+      build = { "sh", "-c", compile },
+      run   = { "sh", "-c", compile .. " && ./" .. vim.fn.shellescape(exe) },
+      test  = { "sh", "-c", "echo 'No tests for a single file'" },
+      lint  = c_lint(file),
+    }
+  end
 
   if ft == "python" then
     local root = vim.fs.root(0, PY_ROOT_MARKERS) or dir
@@ -170,6 +213,8 @@ local function detect_tasks()
   if root then return cargo_project(root) end
   root = vim.fs.root(0, "build.zig")
   if root then return zig_project(root) end
+  root = vim.fs.root(0, "Makefile")
+  if root then return make_project(root, "") end
   return nil
 end
 
@@ -179,7 +224,7 @@ local function run_task(kind)
   vim.cmd("silent! wall")
   local root, tasks = detect_tasks()
   if not root then
-    vim.notify("No Rust/Zig/Python project found for this file", vim.log.levels.WARN)
+    vim.notify("No Rust/Zig/Python/C project found for this file", vim.log.levels.WARN)
     return
   end
 
@@ -476,6 +521,7 @@ local plugins = {
         sources = {
           explorer = {
             hidden = true,                          -- show dotfiles
+            exclude = { "*.o", "*.d", "*.a" },      -- C build leftovers
             layout = { layout = { position = "left", width = 32 } },
           },
         },
@@ -483,6 +529,20 @@ local plugins = {
       indent = { enabled = true, animate = { enabled = false } },
       bufdelete = { enabled = true },
     },
+    init = function()
+      -- open the file tree on the left at startup (`nvim` or `nvim file.c`; not `nvim dir`, that's oil)
+      vim.api.nvim_create_autocmd("VimEnter", {
+        once = true,
+        callback = function()
+          if vim.fn.argc() > 1 or vim.o.columns < 100 then return end
+          local arg = vim.fn.argc() == 1 and vim.fn.argv(0) or nil
+          if arg and (vim.fn.isdirectory(arg) == 1 or arg:match("^oil://")
+                      or vim.bo.filetype == "gitcommit") then return end
+          -- opened with a file: keep the cursor in the file, not the tree
+          Snacks.explorer({ enter = arg == nil })
+        end,
+      })
+    end,
     keys = {
       { "<leader>e", function() Snacks.explorer() end, desc = "File tree (toggle)" },
       { "<leader>bd", function() Snacks.bufdelete() end, desc = "Close buffer" },
@@ -604,7 +664,7 @@ local plugins = {
           path_display = { "filename_first" },     -- "main.py  src/app" instead of long paths
           layout_config = { prompt_position = "top" },
           sorting_strategy = "ascending",
-          file_ignore_patterns = { "^.git/", "__pycache__/", "%.zig%-cache/", "zig%-out/", "^target/" },
+          file_ignore_patterns = { "^.git/", "__pycache__/", "%.zig%-cache/", "zig%-out/", "^target/", "%.o$", "%.d$" },
           mappings = {
             i = {
               ["<C-j>"] = actions.move_selection_next,
@@ -652,7 +712,7 @@ local plugins = {
     config = function()
       local langs = {
         "rust", "zig", "python", "toml", "lua", "vim", "vimdoc", "markdown", "markdown_inline",
-        "json", "yaml", "bash", "regex", "query", "diff", "gitcommit", "c", "rst",
+        "json", "yaml", "bash", "regex", "query", "diff", "gitcommit", "c", "cpp", "make", "rst",
       }
       local ok, ts = pcall(require, "nvim-treesitter")
       if ok then ts.install(langs) end
@@ -696,8 +756,14 @@ local plugins = {
         rust = { "rustfmt" },
       },
       default_format_opts = { lsp_format = "fallback" },
-      format_on_save = function()
+      format_on_save = function(buf)
         if vim.g.disable_autoformat then return end
+        -- C/C++: only auto-format projects that have a .clang-format (otherwise clangd
+        -- would rewrite your code in LLVM's 2-space style). <space>cf still formats by hand.
+        local ft = vim.bo[buf].filetype
+        if (ft == "c" or ft == "cpp") and not vim.fs.root(buf, { ".clang-format", "_clang-format" }) then
+          return
+        end
         return { timeout_ms = 2000 }
       end,
     },
@@ -755,7 +821,8 @@ local plugins = {
       end
       dap.configurations.zig = launch("zig-out/bin/")
       dap.configurations.rust = launch("target/debug/")
-      dap.configurations.c = launch("")
+      dap.configurations.c = launch("")             -- for this Makefile: make DEBUG=1, then pick ./render
+      dap.configurations.cpp = dap.configurations.c
     end,
     keys = {
       { "<leader>db", function() require("dap").toggle_breakpoint() end, desc = "Toggle breakpoint" },
@@ -874,7 +941,18 @@ vim.lsp.config("zls", {
     },
   },
 })
+vim.lsp.config("clangd", {
+  cmd = {
+    "clangd",
+    "--background-index",          -- index the whole project for go-to / references
+    "--clang-tidy",                -- clang-tidy warnings while you type
+    "--header-insertion=never",    -- don't add #includes on completion
+    "--completion-style=detailed",
+    "--function-arg-placeholders=0",
+  },
+})
 vim.lsp.enable({ "rust_analyzer", "zls", "pyright", "ruff" })
+if vim.fn.executable("clangd") == 1 then vim.lsp.enable("clangd") end   -- sudo pacman -S clang
 
 vim.diagnostic.config({
   virtual_text = true,
@@ -903,6 +981,10 @@ vim.api.nvim_create_autocmd("LspAttach", {
     map("n", "<leader>ih", function()
       vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = ev.buf }), { bufnr = ev.buf })
     end, opts("Toggle inlay hints"))
+
+    if client and client.name == "clangd" then
+      map("n", "<leader>ch", "<cmd>LspClangdSwitchSourceHeader<CR>", opts("Switch .c / .h"))
+    end
 
     vim.lsp.inlay_hint.enable(true, { bufnr = ev.buf })
   end,
