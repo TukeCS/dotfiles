@@ -15,7 +15,7 @@
 --   F8 lint  clang-tidy file         clang-tidy file
 --   q        (in the output window) close it
 -- C: <space>ch switch between .c and .h   clangd needs compile_commands.json (bear -- make) or compile_flags.txt
--- C++ (CMakeLists.txt): F5 cmake build into build/   F6 build + ./build/<exe>   F7 ctest   F8 clang-tidy
+-- C++ (CMakeLists.txt): F5 Debug build into build/   F6 Release build + ./build/release/<exe>   F7 ctest   F8 clang-tidy
 --   <space>cA AST   <space>cH type hierarchy   <space>cl symbol info   .h is C++ when the project is C++
 --   debug: <space>dc, then pick build/<exe>    format: add a .clang-format to enable format-on-save
 --
@@ -213,7 +213,10 @@ local function cmake_project(root, file)
     if exe then break end
   end
   local build = "cmake -S . -B build && cmake --build build -j"
-  local run = exe and (build .. " && ./build/" .. exe)
+  -- F6 builds Release into its own dir so it doesn't flip build/ back and forth
+  -- with F5's Debug build (the debugger and clangd use build/)
+  local release = "cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release && cmake --build build/release -j"
+  local run = exe and (release .. " && ./build/release/" .. exe)
     or "echo 'No add_executable() found in CMakeLists.txt'"
   return root, {
     build = { "sh", "-c", build },
