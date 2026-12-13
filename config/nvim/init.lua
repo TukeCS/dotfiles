@@ -15,6 +15,9 @@
 --   F8 lint  clang-tidy file         clang-tidy file
 --   q        (in the output window) close it
 -- C: <space>ch switch between .c and .h   clangd needs compile_commands.json (bear -- make) or compile_flags.txt
+-- C++ (CMakeLists.txt): F5 cmake build into build/   F6 build + ./build/<exe>   F7 ctest   F8 clang-tidy
+--   <space>cA AST   <space>cH type hierarchy   <space>cl symbol info   .h is C++ when the project is C++
+--   debug: <space>dc, then pick build/<exe>    format: add a .clang-format to enable format-on-save
 --
 -- Getting around files:
 --   <space><space> / <space>ff  fuzzy-find a file in the project    <space>fr  recent files
@@ -34,7 +37,27 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 vim.g.zig_fmt_autosave = 0     -- zls formats on save instead (avoids double formatting)
-vim.g.c_syntax_for_h = 1       -- .h files are C, not C++
+
+-- .h files: C++ if the project is C++ (a .cpp/.cc/.hpp next to it, or CXX/.cpp in the
+-- top CMakeLists.txt), otherwise C
+vim.filetype.add({
+  extension = {
+    h = function(path)
+      local dir = vim.fs.dirname(path)
+      local is_cpp = function(name) return name:match("%.[ch]pp$") or name:match("%.cc$") or name:match("%.cxx$") or name:match("%.hh$") end
+      for name in vim.fs.dir(dir) do
+        if is_cpp(name) then return "cpp" end
+      end
+      local cm = vim.fs.find("CMakeLists.txt", { upward = true, path = dir, limit = math.huge })
+      local top = cm[#cm]
+      if top then
+        local text = table.concat(vim.fn.readfile(top), "\n")
+        if text:find("CXX") or text:find("%.cpp") or text:find("CMAKE_CXX_STANDARD") then return "cpp" end
+      end
+      return "c"
+    end,
+  },
+})
 
 local o = vim.opt
 o.number = true
@@ -149,7 +172,15 @@ local function c_lint(file)
   if vim.fn.executable("clang-tidy") == 0 then
     return { "sh", "-c", "echo 'clang-tidy not installed (sudo pacman -S clang)'" }
   end
-  if file == "" then return { "sh", "-c", "echo 'Open a .c file to lint it'" } end
+  if file == "" then return { "sh", "-c", "echo 'Open a .c/.cpp file to lint it'" } end
+  -- CMake puts compile_commands.json in build/, which clang-tidy won't find on its own
+  local db = vim.fs.find("compile_commands.json", { upward = true, path = vim.fs.dirname(file) })[1]
+  if not db then
+    local root = vim.fs.root(file, { "CMakeLists.txt", ".git" })
+    if root and vim.fn.filereadable(root .. "/build/compile_commands.json") == 1 then
+      return { "clang-tidy", "-p", root .. "/build", file }
+    end
+  end
   return { "clang-tidy", file }
 end
 
@@ -163,11 +194,46 @@ local function make_project(root, file)
   }
 end
 
+-- Top-level CMakeLists.txt above the current buffer (skips nested ones in subdirectories)
+local function cmake_root()
+  local root = vim.fs.root(0, "CMakeLists.txt")
+  while root do
+    local parent = vim.fs.dirname(root)
+    if parent == root or vim.fn.filereadable(parent .. "/CMakeLists.txt") == 0 then break end
+    root = parent
+  end
+  return root
+end
+
+local function cmake_project(root, file)
+  -- first add_executable(...) target in the top-level CMakeLists.txt
+  local exe
+  for _, line in ipairs(vim.fn.readfile(root .. "/CMakeLists.txt")) do
+    exe = line:match("add_executable%s*%(%s*([%w_%-%.]+)")
+    if exe then break end
+  end
+  local build = "cmake -S . -B build && cmake --build build -j"
+  local run = exe and (build .. " && ./build/" .. exe)
+    or "echo 'No add_executable() found in CMakeLists.txt'"
+  return root, {
+    build = { "sh", "-c", build },
+    run   = { "sh", "-c", run },
+    test  = { "sh", "-c", build .. " && ctest --test-dir build --output-on-failure" },
+    lint  = c_lint(file),
+  }
+end
+
 -- Returns: working directory, table of commands
 local function detect_tasks()
   local file = vim.api.nvim_buf_get_name(0)
   local dir = vim.fs.dirname(file)
   local ft = vim.bo.filetype
+
+  if ft == "c" or ft == "cpp" or ft == "cmake" then
+    local croot = cmake_root()
+    if croot then return cmake_project(croot, ft ~= "cmake" and file or "") end
+    if ft == "cmake" then return nil end
+  end
 
   if ft == "c" or ft == "cpp" or ft == "make" then
     local root = vim.fs.root(0, "Makefile")
@@ -713,6 +779,7 @@ local plugins = {
       local langs = {
         "rust", "zig", "python", "toml", "lua", "vim", "vimdoc", "markdown", "markdown_inline",
         "json", "yaml", "bash", "regex", "query", "diff", "gitcommit", "c", "cpp", "make", "rst",
+        "cmake", "glsl", "doxygen",
       }
       local ok, ts = pcall(require, "nvim-treesitter")
       if ok then ts.install(langs) end
@@ -822,7 +889,9 @@ local plugins = {
       dap.configurations.zig = launch("zig-out/bin/")
       dap.configurations.rust = launch("target/debug/")
       dap.configurations.c = launch("")             -- for this Makefile: make DEBUG=1, then pick ./render
-      dap.configurations.cpp = dap.configurations.c
+      -- C++/CMake: F5 builds Debug into build/; pick build/<name>
+      dap.configurations.cpp = launch("build/")
+      dap.configurations.cpp[1].cwd = function() return project_root() end
     end,
     keys = {
       { "<leader>db", function() require("dap").toggle_breakpoint() end, desc = "Toggle breakpoint" },
@@ -885,6 +954,19 @@ local plugins = {
 
   -- LSP server configs (the servers themselves come from pacman)
   { "neovim/nvim-lspconfig" },
+
+  -- clangd extras: AST view, type hierarchy, class memory layout, symbol info
+  {
+    "p00f/clangd_extensions.nvim",
+    ft = { "c", "cpp" },
+    opts = {},
+    keys = {
+      { "<leader>cA", "<cmd>ClangdAST<CR>", desc = "clangd: AST", ft = { "c", "cpp" } },
+      { "<leader>cH", "<cmd>ClangdTypeHierarchy<CR>", desc = "clangd: type hierarchy", ft = { "c", "cpp" } },
+      { "<leader>cm", "<cmd>ClangdMemoryUsage<CR>", desc = "clangd: memory usage", ft = { "c", "cpp" } },
+      { "<leader>cl", "<cmd>ClangdSymbolInfo<CR>", desc = "clangd: symbol info", ft = { "c", "cpp" } },
+    },
+  },
 
   -- Cargo.toml helper: shows latest crate versions inline
   { "saecki/crates.nvim", event = "BufRead Cargo.toml", opts = {} },
@@ -949,10 +1031,15 @@ vim.lsp.config("clangd", {
     "--header-insertion=never",    -- don't add #includes on completion
     "--completion-style=detailed",
     "--function-arg-placeholders=0",
+    "--pch-storage=memory",        -- faster reparses
+    "--fallback-style=llvm",       -- used only when the project has no .clang-format
   },
 })
 vim.lsp.enable({ "rust_analyzer", "zls", "pyright", "ruff" })
 if vim.fn.executable("clangd") == 1 then vim.lsp.enable("clangd") end   -- sudo pacman -S clang
+-- CMake (cargo install neocmakelsp) and GLSL shaders (glsl_analyzer from the AUR): only if installed
+if vim.fn.executable("neocmakelsp") == 1 then vim.lsp.enable("neocmake") end
+if vim.fn.executable("glsl_analyzer") == 1 then vim.lsp.enable("glsl_analyzer") end
 
 vim.diagnostic.config({
   virtual_text = true,
