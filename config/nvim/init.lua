@@ -15,9 +15,9 @@
 --   F8 lint  clang-tidy file         clang-tidy file
 --   q        (in the output window) close it
 -- C: <space>ch switch between .c and .h   clangd needs compile_commands.json (bear -- make) or compile_flags.txt
--- C++ (CMakeLists.txt): F5 Debug build into build/   F6 Release build + ./build/release/<exe>   F7 ctest   F8 clang-tidy
+-- C++ (CMakeLists.txt): F5 Release build into build/   F6 build + ./build/<exe>   F7 ctest   F8 clang-tidy
 --   <space>cA AST   <space>cH type hierarchy   <space>cl symbol info   .h is C++ when the project is C++
---   debug: <space>dc, then pick build/<exe>    format: add a .clang-format to enable format-on-save
+--   debug: <space>dd Debug build into build/debug + start debugger    format: add a .clang-format to enable format-on-save
 --
 -- Getting around files:
 --   <space><space> / <space>ff  fuzzy-find a file in the project    <space>fr  recent files
@@ -212,17 +212,19 @@ local function cmake_project(root, file)
     exe = line:match("add_executable%s*%(%s*([%w_%-%.]+)")
     if exe then break end
   end
-  local build = "cmake -S . -B build && cmake --build build -j"
-  -- F6 builds Release into its own dir so it doesn't flip build/ back and forth
-  -- with F5's Debug build (the debugger and clangd use build/)
-  local release = "cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release && cmake --build build/release -j"
-  local run = exe and (release .. " && ./build/release/" .. exe)
+  -- F5/F6 build Release into build/ (clangd and clang-tidy read build/compile_commands.json),
+  -- <space>dd builds Debug into its own dir so the two never flip each other's build type
+  local build = "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j"
+  local debug = "cmake -S . -B build/debug -DCMAKE_BUILD_TYPE=Debug && cmake --build build/debug -j"
+  local run = exe and (build .. " && ./build/" .. exe)
     or "echo 'No add_executable() found in CMakeLists.txt'"
   return root, {
     build = { "sh", "-c", build },
     run   = { "sh", "-c", run },
     test  = { "sh", "-c", build .. " && ctest --test-dir build --output-on-failure" },
     lint  = c_lint(file),
+    debug_build = { "sh", "-c", debug },
+    debug_exe = exe and (root .. "/build/debug/" .. exe),
   }
 end
 
@@ -289,11 +291,16 @@ end
 
 local runner_buf
 
-local function run_task(kind)
+-- on_done(root, tasks) runs if the command exits cleanly
+local function run_task(kind, on_done)
   vim.cmd("silent! wall")
   local root, tasks = detect_tasks()
   if not root then
     vim.notify("No Rust/Zig/Python/C project found for this file", vim.log.levels.WARN)
+    return
+  end
+  if not tasks[kind] then
+    vim.notify("No " .. kind .. " task for this project", vim.log.levels.WARN)
     return
   end
 
@@ -305,7 +312,19 @@ local function run_task(kind)
   local code_win = vim.api.nvim_get_current_win()
   vim.cmd("botright 15new")
   runner_buf = vim.api.nvim_get_current_buf()
-  vim.fn.jobstart(tasks[kind], { cwd = root, term = true })
+  local buf = runner_buf
+  vim.fn.jobstart(tasks[kind], {
+    cwd = root,
+    term = true,
+    on_exit = function(_, code)
+      if code ~= 0 or not on_done then return end
+      vim.schedule(function()
+        -- build went fine, get the output window out of the way
+        if vim.api.nvim_buf_is_valid(buf) then vim.api.nvim_buf_delete(buf, { force = true }) end
+        on_done(root, tasks)
+      end)
+    end,
+  })
   vim.bo[runner_buf].bufhidden = "wipe"
   map("n", "q", "<cmd>bd!<CR>", { buffer = runner_buf, desc = "Close output" })
 
@@ -321,6 +340,25 @@ map("n", "<F5>", function() run_task("build") end, { desc = "Build (release)" })
 map("n", "<F6>", function() run_task("run") end, { desc = "Run (release)" })
 map("n", "<F7>", function() run_task("test") end, { desc = "Test" })
 map("n", "<F8>", function() run_task("lint") end, { desc = "Lint" })
+
+-- C++/CMake: Debug build into build/debug, then start the debugger on it (no exe prompt)
+local function debug_build_and_run()
+  run_task("debug_build", function(root, tasks)
+    if not tasks.debug_exe then
+      vim.notify("No add_executable() found in CMakeLists.txt", vim.log.levels.WARN)
+      return
+    end
+    require("dap").run({
+      name = "Debug build",
+      type = "lldb",
+      request = "launch",
+      program = tasks.debug_exe,
+      cwd = root,
+      stopOnEntry = false,
+      args = {},
+    })
+  end)
+end
 
 ---------------------------------------------------------------------------
 -- Plugin manager (lazy.nvim, installs itself on first launch)
@@ -892,14 +930,15 @@ local plugins = {
       dap.configurations.zig = launch("zig-out/bin/")
       dap.configurations.rust = launch("target/debug/")
       dap.configurations.c = launch("")             -- for this Makefile: make DEBUG=1, then pick ./render
-      -- C++/CMake: F5 builds Debug into build/; pick build/<name>
-      dap.configurations.cpp = launch("build/")
+      -- C++/CMake: <space>dd builds Debug and starts it for you, <space>dc asks for the exe
+      dap.configurations.cpp = launch("build/debug/")
       dap.configurations.cpp[1].cwd = function() return project_root() end
     end,
     keys = {
       { "<leader>db", function() require("dap").toggle_breakpoint() end, desc = "Toggle breakpoint" },
       { "<leader>dB", function() require("dap").set_breakpoint(vim.fn.input("Condition: ")) end, desc = "Conditional breakpoint" },
       { "<leader>dc", function() require("dap").continue() end, desc = "Start / continue" },
+      { "<leader>dd", function() debug_build_and_run() end, desc = "Debug build + start (CMake)" },
       { "<leader>dn", function() require("dap").step_over() end, desc = "Step over (next)" },
       { "<leader>di", function() require("dap").step_into() end, desc = "Step into" },
       { "<leader>do", function() require("dap").step_out() end, desc = "Step out" },
