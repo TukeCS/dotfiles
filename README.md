@@ -11,7 +11,7 @@ Hyprland setup for Arch Linux. "Glow terminal": near-square (4px) frosted panels
 | Launcher | rofi |
 | Terminal | ghostty + fastfetch with a block-art logo |
 | Notifications | mako |
-| Editor | Neovim (Rust / Zig / Python): transparent, Icelandic syntax colours, F5–F8 build/run/test/lint |
+| Editor | Neovim (Rust / Zig / Python / C / C++): transparent, Icelandic syntax colours, F5–F8 build/run/test/lint, debugger |
 | Monitor | btop with a matching theme (opened from the CPU/memory modules) |
 | Shell | bash prompt and man pages in the same colours |
 | Theme | Qt/KDE colour scheme (Dolphin etc.) and GTK, both in the golden hour palette |
@@ -36,7 +36,7 @@ To make Ly your login screen: `sudo systemctl disable getty@tty2 && sudo systemc
 
 Neovim: plugins install themselves on first launch. Plugins you only want on one machine can go in
 `~/.config/nvim/lua/local_plugins.lua` (a Lua file returning a list of lazy.nvim specs); it is not part of the repo.
-LSP servers come from pacman: `rust-analyzer zls pyright ruff`.
+LSP servers come from pacman: `rust-analyzer zls pyright ruff clang` (clang gives clangd and clang-tidy). The debugger uses `lldb-dap` from `lldb`.
 
 Firefox: the theme is linked into your default profile; restart Firefox to load it.
 
@@ -52,6 +52,33 @@ Wallpaper is not included: put any image at `~/Pictures/Wallpapers/wallpaper.jpg
 | `Super + Print` | screenshot of a selected area |
 
 Screenshots are saved to `~/Pictures/Screenshots/Screenshot_YYYY-MM-DD_HH-MM-SS.png` and copied to the clipboard.
+
+### Neovim
+
+F5–F8 pick their commands from the file and project you're in. `q` closes the output window.
+
+| Key | Rust (Cargo) | Zig (build.zig) | C (Makefile) | C++ (CMake) | Python |
+|---|---|---|---|---|---|
+| `F5` build | `cargo build --release` | `zig build -Doptimize=ReleaseFast` | `make -j` | Release build into `build/` | run file |
+| `F6` run | `cargo run --release` | `zig build run -Doptimize=ReleaseFast` | `make run` | Release build, then `./build/<exe>` | run file |
+| `F7` test | `cargo test` | `zig build test` | `make test` | `ctest` | `pytest` |
+| `F8` lint | `cargo clippy` | `zig fmt --check .` | `clang-tidy` | `clang-tidy` | `ruff check` |
+
+Debugging (`<space>d` + key):
+
+| Key | Action |
+|---|---|
+| `<space>dd` | C++/CMake: Debug build into `build/debug`, then start the debugger on it |
+| `<space>dc` | start (asks for the executable) / continue |
+| `<space>db` / `<space>dB` | breakpoint / conditional breakpoint |
+| `<space>dn` / `<space>di` / `<space>do` | step over / into / out |
+| `<space>dr` | run to cursor |
+| `<space>dl` | run last |
+| `<space>dt` | stop |
+| `<space>du` / `<space>de` | toggle debug UI / evaluate expression |
+
+C++: `<space>cA` AST, `<space>cH` type hierarchy, `<space>cl` symbol info, `<space>ch` switch between source and header.
+Press `<space>` and wait to see every key.
 
 ## Waybar
 
