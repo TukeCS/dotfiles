@@ -1,138 +1,395 @@
 #!/usr/bin/env bash
-# Dotfiles installer: Ly + Hyprland + Waybar + rofi + ghostty + fastfetch + Firefox, golden hour glass.
-#   ./install.sh            install packages + link configs
-#   ./install.sh --no-pkgs  only link configs
+# Dotfiles installer: "mono" theme for Hyprland + Waybar + rofi + mako + Ghostty + Neovim +
+# btop + GTK/Qt apps + Firefox + Ly + GRUB. Pick what to apply from a menu, or with flags.
+#
+#   ./install.sh                  menu: choose parts (installed apps are pre-selected)
+#   ./install.sh -y               no menu: apply the pre-selected parts
+#   ./install.sh --all            everything (GRUB included)
+#   ./install.sh --only nvim,terminal
+#   ./install.sh --skip grub,ly
+#   ./install.sh --no-pkgs        don't install packages, only apply configs
+#   ./install.sh --dry-run        show what would happen, change nothing
+#   ./install.sh --list           show each part and whether it is applied
+#
+# Configs are symlinked into this repo, so edits show up in `git status`. Anything already in
+# the way is moved to ~/.dotfiles-backup/<date>/ first. Safe to rerun.
 set -euo pipefail
 
 DOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKUP="$HOME/.dotfiles-backup/$(date +%Y-%m-%d_%H-%M-%S)"
-say()  { printf '\033[1;38;2;244;185;66m==>\033[0m %s\n' "$*"; }
-warn() { printf '\033[1;33m!!\033[0m %s\n' "$*"; }
+WALLDIR="$HOME/Pictures/Wallpapers"
+WALL="$WALLDIR/current.png"
 
-PKGS=(
-  hyprland hyprpaper hyprlock xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
-  waybar rofi mako libnotify ghostty fastfetch
-  grim slurp wl-clipboard brightnessctl playerctl
-  pulsemixer bluetui networkmanager btop less
-  dolphin qt5ct qt6ct qt6-wayland breeze breeze-icons
-  ttf-jetbrains-mono-nerd python ffmpeg
-  firefox ly neovim mpv
-)
+if [ -t 1 ]; then
+  B=$'\033[1m' D=$'\033[2m' R=$'\033[0m' ACC=$'\033[38;2;179;90;53m' GRN=$'\033[32m' YEL=$'\033[33m' RED=$'\033[31m'
+else B= D= R= ACC= GRN= YEL= RED=; fi
+say()  { printf '%s==>%s %s\n' "$B$ACC" "$R" "$*"; }
+info() { printf '    %s\n' "$*"; }
+warn() { printf '%s!!%s %s\n' "$B$YEL" "$R" "$*"; }
+die()  { printf '%serror:%s %s\n' "$B$RED" "$R" "$*" >&2; exit 1; }
 
-install_pkgs() {
-  say "Installing packages with pacman"
-  sudo pacman -S --needed "${PKGS[@]}"
-  if ! command -v asusctl >/dev/null; then
-    warn "asusctl not found: the fan-profile module in Waybar needs it (ASUS laptops only)."
-    warn "supergfxctl (AUR) is optional: the GPU module stays hidden without it."
+# ---------------------------------------------------------------- the parts you can pick
+PARTS=(hyprland waybar rofi mako terminal nvim btop apps firefox wallpaper ly grub)
+declare -A DESC PKG
+DESC[hyprland]="Hyprland, hyprlock, screenshot + wallpaper scripts"
+DESC[waybar]="Waybar status bar"
+DESC[rofi]="rofi app launcher"
+DESC[mako]="mako notifications"
+DESC[terminal]="Ghostty, fastfetch, bash prompt"
+DESC[nvim]="Neovim: gruvbox-material, LSPs, locked plugins"
+DESC[btop]="btop system monitor theme"
+DESC[apps]="GTK + Qt/KDE app colours (Dolphin, file dialogs)"
+DESC[firefox]="Firefox UI theme (websites untouched)"
+DESC[wallpaper]="Rust wallpaper (only if you have none yet)"
+DESC[ly]="Ly login screen, drawn from the wallpaper (sudo)"
+DESC[grub]="GRUB boot menu, drawn from the wallpaper (sudo)"
+
+PKG[hyprland]="hyprland hyprpaper hyprlock xdg-desktop-portal-hyprland xdg-desktop-portal-gtk grim slurp wl-clipboard brightnessctl playerctl ttf-jetbrains-mono-nerd python mpv"
+PKG[waybar]="waybar pulsemixer bluetui networkmanager ttf-jetbrains-mono-nerd"
+PKG[rofi]="rofi breeze-icons"
+PKG[mako]="mako libnotify"
+PKG[terminal]="ghostty fastfetch less ttf-jetbrains-mono-nerd"
+PKG[nvim]="neovim git ripgrep fd gcc rust-analyzer zls pyright ruff clang lldb"
+PKG[btop]="btop"
+PKG[apps]="qt5ct qt6ct qt6-wayland breeze breeze-icons dolphin"
+PKG[firefox]="firefox"
+PKG[wallpaper]=""
+PKG[ly]="ly python ffmpeg"
+PKG[grub]="python ffmpeg"
+
+# is the program for this part on the machine?
+installed() {
+  case "$1" in
+    hyprland) command -v Hyprland >/dev/null || command -v hyprctl >/dev/null ;;
+    terminal) command -v ghostty >/dev/null ;;
+    apps)     command -v dolphin >/dev/null || command -v qt6ct >/dev/null || [ -d "$HOME/.config/gtk-3.0" ] ;;
+    wallpaper) return 0 ;;
+    ly)       [ -d /etc/ly ] || command -v ly >/dev/null ;;
+    grub)     [ -d /boot/grub ] && command -v grub-mkconfig >/dev/null ;;
+    *)        command -v "$1" >/dev/null ;;
+  esac
+}
+
+# "src|dest" pairs a part links
+links() {
+  local d f
+  case "$1" in
+    hyprland) d="config/hypr"; echo "local/bin/screenshot|$HOME/.local/bin/screenshot"
+              echo "local/bin/livewall|$HOME/.local/bin/livewall" ;;
+    waybar)   d="config/waybar" ;;
+    rofi)     d="config/rofi" ;;
+    mako)     d="config/mako" ;;
+    terminal) d="config/ghostty config/fastfetch"
+              echo "home/bashrc|$HOME/.bashrc"; echo "home/bash_profile|$HOME/.bash_profile" ;;
+    nvim)     d="config/nvim" ;;
+    btop)     d="config/btop" ;;
+    apps)     d="config/gtk-3.0 config/gtk-4.0 config/qt5ct config/qt6ct"
+              echo "config/kdeglobals|$HOME/.config/kdeglobals"
+              echo "local/share/color-schemes/Oxide.colors|$HOME/.local/share/color-schemes/Oxide.colors" ;;
+    firefox)  local p; p="$(firefox_profile)" || return 0
+              echo "firefox/user.js|$p/user.js"
+              echo "firefox/chrome/userChrome.css|$p/chrome/userChrome.css"
+              echo "firefox/chrome/userContent.css|$p/chrome/userContent.css" ;;
+    *) d="" ;;
+  esac
+  for d in ${d:-}; do
+    while IFS= read -r -d '' f; do
+      case "$f" in *.in) continue ;; esac
+      echo "${f#$DOT/}|$HOME/.config/${f#$DOT/config/}"
+    done < <(find "$DOT/$d" -type f -print0 | sort -z)
+  done
+}
+
+firefox_profile() {   # the profile Firefox actually uses
+  local dir prof=""
+  for dir in "$HOME/.config/mozilla/firefox" "$HOME/.mozilla/firefox"; do
+    [ -d "$dir" ] || continue
+    [ -f "$dir/installs.ini" ] && prof="$(grep -m1 '^Default=' "$dir/installs.ini" | cut -d= -f2-)"
+    [ -n "$prof" ] || prof="$(cd "$dir" && ls -d *.default-release 2>/dev/null | head -1)"
+    [ -n "$prof" ] && [ -d "$dir/$prof" ] && { echo "$dir/$prof"; return 0; }
+  done
+  return 1
+}
+
+# applied / partly / no
+status() {
+  local p="$1" total=0 ok=0 src dest
+  case "$p" in
+    wallpaper) [ -f "$WALL" ] && { cmp -s "$WALL" "$DOT/wallpapers/rust.png" && echo applied || echo "own wallpaper"; } || echo no; return ;;
+    ly)   if ! cmp -s /etc/ly/config.ini "$DOT/system/ly/config.ini" 2>/dev/null; then echo no
+          elif cmp -s /etc/ly/startup.sh "$DOT/system/ly/startup.sh"; then echo applied
+          else echo outdated; fi; return ;;
+    grub) if ! grep -qs '^GRUB_THEME=.*/glass/' /etc/default/grub; then echo no
+          elif grep -qs 'no glow' /boot/grub/themes/glass/theme.txt; then echo applied
+          else echo outdated; fi; return ;;
+    firefox) firefox_profile >/dev/null || { echo "no profile yet"; return; } ;;
+  esac
+  while IFS='|' read -r src dest; do
+    total=$((total + 1))
+    [ "$(readlink -f "$dest" 2>/dev/null)" = "$DOT/$src" ] && ok=$((ok + 1))
+  done < <(links "$p")
+  if [ "$ok" = "$total" ] && [ "$total" -gt 0 ]; then echo applied
+  elif [ "$ok" -gt 0 ]; then echo "partly ($ok/$total)"
+  else echo no; fi
+}
+
+# pre-selected in the menu: installed apps; GRUB only if you already use this theme
+default_on() {
+  case "$1" in
+    grub) grep -qs '^GRUB_THEME=.*/glass/' /etc/default/grub ;;
+    *)    installed "$1" ;;
+  esac
+}
+
+# ---------------------------------------------------------------- arguments
+DRY=0 YES=0 ALL=0 PKGS=1 LIST=0 ONLY="" SKIP="" MOVED=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -y|--yes) YES=1 ;;
+    -a|--all) ALL=1 ;;
+    -n|--dry-run) DRY=1 ;;
+    -l|--list|--status) LIST=1 ;;
+    --no-pkgs) PKGS=0 ;;
+    --only) ONLY="${2:?--only needs a list, e.g. nvim,terminal}"; shift ;;
+    --only=*) ONLY="${1#*=}" ;;
+    --skip) SKIP="${2:?--skip needs a list, e.g. grub,ly}"; shift ;;
+    --skip=*) SKIP="${1#*=}" ;;
+    -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; echo; echo "Parts: ${PARTS[*]}"; exit 0 ;;
+    *) die "unknown option: $1 (see --help)" ;;
+  esac
+  shift
+done
+for p in ${ONLY//,/ } ${SKIP//,/ }; do
+  [[ " ${PARTS[*]} " == *" $p "* ]] || die "unknown part '$p'. Parts: ${PARTS[*]}"
+done
+
+print_table() {
+  local p st col inst icol
+  printf "\n  %s%-10s %-52s %-10s %s%s\n" "$B" PART WHAT INSTALLED THEME "$R"
+  for p in "${PARTS[@]}"; do
+    installed "$p" && { inst=yes icol=$GRN; } || { inst=no icol=$D; }
+    st="$(status "$p")"
+    case "$st" in applied) col=$GRN ;; no) col=$D ;; *) col=$YEL ;; esac
+    printf "  %-10s %-52s %s%-10s%s %s%s%s\n" "$p" "${DESC[$p]}" "$icol" "$inst" "$R" "$col" "$st" "$R"
+  done
+  echo
+}
+
+if [ "$LIST" = 1 ]; then print_table; exit 0; fi
+
+# ---------------------------------------------------------------- choose
+declare -A ON
+for p in "${PARTS[@]}"; do
+  if [ -n "$ONLY" ]; then [[ ",$ONLY," == *",$p,"* ]] && ON[$p]=1 || ON[$p]=0
+  elif [ "$ALL" = 1 ]; then ON[$p]=1
+  else default_on "$p" && ON[$p]=1 || ON[$p]=0; fi
+  [[ ",$SKIP," == *",$p,"* ]] && ON[$p]=0
+done
+
+menu_text() {
+  local p tag
+  for p in "${PARTS[@]}"; do
+    tag=""
+    if ! installed "$p"; then
+      [ "$PKGS" = 1 ] && [ -n "${PKG[$p]}" ] && tag=" (not installed: will install)" || tag=" (not installed)"
+    fi
+    printf '%s\n' "$p" "${DESC[$p]}$tag [$(status "$p")]"
+  done
+}
+
+choose_whiptail() {
+  local args=() p desc out
+  while IFS= read -r p && IFS= read -r desc; do
+    args+=("$p" "$desc" "$([ "${ON[$p]}" = 1 ] && echo ON || echo OFF)")
+  done < <(menu_text)
+  out=$(whiptail --title "dotfiles: mono theme" --separate-output --checklist \
+    "Space toggles, Enter applies. Pre-selected: what is installed on this machine." \
+    22 100 ${#PARTS[@]} "${args[@]}" 3>&1 1>&2 2>&3) || { echo "cancelled"; exit 1; }
+  for p in "${PARTS[@]}"; do ON[$p]=0; done
+  for p in $out; do ON[$p]=1; done
+}
+
+choose_plain() {
+  local i p desc ans descs=()
+  while IFS= read -r p && IFS= read -r desc; do descs+=("$desc"); done < <(menu_text)
+  while :; do
+    echo; say "Choose what to apply"
+    for i in "${!PARTS[@]}"; do
+      p=${PARTS[$i]}
+      printf "  %2d) [%s] %-10s %s\n" $((i + 1)) "$([ "${ON[$p]}" = 1 ] && echo "${GRN}x${R}" || echo " ")" "$p" "${D}${descs[$i]}${R}"
+    done
+    printf "\n  numbers toggle (e.g. 3 5), a = all, n = none, Enter = apply, q = quit: "
+    read -r ans || exit 1
+    case "$ans" in
+      "") break ;;
+      q) exit 0 ;;
+      a) for p in "${PARTS[@]}"; do ON[$p]=1; done ;;
+      n) for p in "${PARTS[@]}"; do ON[$p]=0; done ;;
+      *) for i in $ans; do
+           [[ "$i" =~ ^[0-9]+$ ]] && [ "$i" -ge 1 ] && [ "$i" -le ${#PARTS[@]} ] || continue
+           p=${PARTS[$((i - 1))]}; ON[$p]=$((1 - ON[$p]))
+         done ;;
+    esac
+  done
+}
+
+if [ -z "$ONLY" ] && [ "$ALL" = 0 ] && [ "$YES" = 0 ] && [ -t 0 ]; then
+  if command -v whiptail >/dev/null; then choose_whiptail; else choose_plain; fi
+fi
+
+SEL=(); for p in "${PARTS[@]}"; do [ "${ON[$p]}" = 1 ] && SEL+=("$p"); done
+[ ${#SEL[@]} -gt 0 ] || { echo "Nothing selected."; exit 0; }
+on() { [ "${ON[$1]:-0}" = 1 ]; }
+run() { if [ "$DRY" = 1 ]; then info "${D}would run:${R} $*"; else "$@"; fi; }
+
+say "Applying: ${SEL[*]}"
+[ "$DRY" = 1 ] && info "${YEL}dry run: nothing is changed${R}"
+
+# ---------------------------------------------------------------- steps
+missing_pkgs() {   # packages the selected parts need that are not installed yet
+  command -v pacman >/dev/null || return 0
+  local p
+  for p in $(for s in "${SEL[@]}"; do echo ${PKG[$s]}; done | sort -u); do
+    pacman -Qq "$p" >/dev/null 2>&1 || echo "$p"
+  done
+}
+need_sudo() { on ly || on grub || { [ "$PKGS" = 1 ] && [ -n "$(missing_pkgs)" ]; }; }
+if [ "$DRY" = 0 ] && need_sudo && [ "$(id -u)" != 0 ]; then
+  say "Some steps need sudo (packages / login screen / boot menu)"
+  sudo -v || die "sudo failed"
+fi
+
+install_packages() {
+  local p list=()
+  for p in "${SEL[@]}"; do list+=(${PKG[$p]}); done
+  [ ${#list[@]} -gt 0 ] || return 0
+  if ! command -v pacman >/dev/null; then
+    warn "Not Arch (no pacman): install these yourself: $(printf '%s\n' "${list[@]}" | sort -u | tr '\n' ' ')"
+    return 0
   fi
-  if ! command -v mpvpaper >/dev/null; then
-    if command -v yay >/dev/null; then yay -S --needed mpvpaper
-    else warn "mpvpaper (AUR) is needed for the animated wallpaper; without it hyprpaper shows current.png."; fi
+  local missing=($(missing_pkgs))
+  if [ ${#missing[@]} -eq 0 ]; then say "Packages: all already installed"; else
+    say "Installing packages: ${missing[*]}"
+    run sudo pacman -S --needed --noconfirm "${missing[@]}" || warn "some packages failed; continuing"
+  fi
+  if on hyprland && ! command -v mpvpaper >/dev/null; then
+    local aur; aur="$(command -v yay || command -v paru || true)"
+    if [ -n "$aur" ]; then run "$aur" -S --needed --noconfirm mpvpaper || true
+    else info "mpvpaper (AUR) is optional: only needed for animated wallpapers."; fi
   fi
 }
 
-# link SRC DEST: back up whatever is at DEST, then symlink
-link() {
-  local src="$1" dest="$2"
+link() {   # back up whatever is at dest, then symlink it to the repo
+  local src="$DOT/$1" dest="$2"
+  [ "$(readlink -f "$dest" 2>/dev/null)" = "$src" ] && return 0
+  if [ "$DRY" = 1 ]; then info "${D}would link${R} ${dest/#$HOME/\~}"; return 0; fi
   mkdir -p "$(dirname "$dest")"
   if [ -e "$dest" ] || [ -L "$dest" ]; then
-    if [ "$(readlink -f "$dest")" = "$(readlink -f "$src")" ]; then return; fi
     mkdir -p "$BACKUP/$(dirname "${dest#$HOME/}")"
     mv "$dest" "$BACKUP/${dest#$HOME/}"
+    MOVED=1
   fi
   ln -s "$src" "$dest"
-  echo "  linked ${dest/#$HOME/\~}"
+  info "linked ${dest/#$HOME/\~}"
 }
 
-link_configs() {
-  say "Linking configs (old files go to ${BACKUP/#$HOME/\~})"
-  local f
-  while IFS= read -r -d '' f; do
-    rel="${f#$DOT/config/}"
-    case "$rel" in *.in) continue ;; esac
-    link "$f" "$HOME/.config/$rel"
-  done < <(find "$DOT/config" -type f -print0)
+link_part() {
+  local src dest n=0
+  while IFS='|' read -r src dest; do link "$src" "$dest"; n=$((n + 1)); done < <(links "$1")
+  [ "$n" -gt 0 ] || [ "$1" != firefox ] || warn "No Firefox profile yet: open Firefox once, then rerun with --only firefox"
+}
 
-  link "$DOT/local/bin/screenshot" "$HOME/.local/bin/screenshot"
-  link "$DOT/local/bin/livewall" "$HOME/.local/bin/livewall"
-  link "$DOT/local/share/color-schemes/Oxide.colors" "$HOME/.local/share/color-schemes/Oxide.colors"
-  link "$DOT/home/bashrc" "$HOME/.bashrc"
-  link "$DOT/home/bash_profile" "$HOME/.bash_profile"
-
-  # Firefox theme: link into the profile Firefox actually uses
-  local ffdir="$HOME/.config/mozilla/firefox" ffprof=""
-  [ -d "$ffdir" ] || ffdir="$HOME/.mozilla/firefox"
-  if [ -f "$ffdir/installs.ini" ]; then
-    ffprof="$(grep -m1 '^Default=' "$ffdir/installs.ini" | cut -d= -f2-)"
+apply_wallpaper() {
+  if [ -f "$WALL" ]; then
+    cmp -s "$WALL" "$DOT/wallpapers/rust.png" && return 0
+    info "keeping your own wallpaper (${WALL/#$HOME/\~}); the repo one is in wallpapers/rust.png"
+    return 0
   fi
-  [ -n "$ffprof" ] || ffprof="$(cd "$ffdir" 2>/dev/null && ls -d *.default-release 2>/dev/null | head -1)"
-  if [ -n "$ffprof" ] && [ -d "$ffdir/$ffprof" ]; then
-    link "$DOT/firefox/user.js"                "$ffdir/$ffprof/user.js"
-    link "$DOT/firefox/chrome/userChrome.css"  "$ffdir/$ffprof/chrome/userChrome.css"
-    link "$DOT/firefox/chrome/userContent.css" "$ffdir/$ffprof/chrome/userContent.css"
-  else
-    warn "No Firefox profile found: start Firefox once, then rerun ./install.sh --no-pkgs"
-  fi
+  run mkdir -p "$WALLDIR"
+  run cp "$DOT/wallpapers/rust.png" "$WALL"
+  info "wallpaper -> ${WALL/#$HOME/\~}"
+}
 
-  # qt5ct/qt6ct need an absolute path, so they are generated rather than linked
-  for q in qt5ct qt6ct; do
+apply_apps() {
+  local q
+  for q in qt5ct qt6ct; do   # these need an absolute path, so they are written, not linked
+    if [ "$DRY" = 1 ]; then info "${D}would write${R} ~/.config/$q/$q.conf"; continue; fi
+    mkdir -p "$HOME/.config/$q"
     [ -e "$HOME/.config/$q/$q.conf" ] && { mkdir -p "$BACKUP/.config/$q"; cp "$HOME/.config/$q/$q.conf" "$BACKUP/.config/$q/"; }
     sed "s|@HOME@|$HOME|g" "$DOT/config/$q/$q.conf.in" > "$HOME/.config/$q/$q.conf"
-    echo "  wrote ~/.config/$q/$q.conf"
   done
-
-  chmod +x "$DOT/local/bin/screenshot" "$DOT/local/bin/livewall" "$DOT"/config/waybar/scripts/*.sh
+  if [ "$DRY" = 0 ]; then
+    command -v kwriteconfig6 >/dev/null && {
+      kwriteconfig6 --file dolphinrc --group UiSettings --key ColorScheme Oxide
+      kwriteconfig6 --file kdenliverc --group UiSettings --key ColorScheme Oxide; } || true
+    command -v gsettings >/dev/null && gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null || true
+  fi
 }
 
-# Ly (login screen) reads /etc/ly as root, so its files are copied there instead of linked.
-# The background is generated from the wallpaper; rerun ./install.sh --no-pkgs after changing it.
-install_ly() {
-  local tmp f changed=0 wall="$HOME/Pictures/Wallpapers/current.png"
-  [ -f "$wall" ] || wall="$HOME/Pictures/Wallpapers/wallpaper.jpg"
+apply_nvim() {   # plugins at the exact versions in lazy-lock.json
+  command -v nvim >/dev/null || { warn "neovim not installed: plugins install on first launch"; return 0; }
+  say "Neovim: installing plugins at the locked versions"
+  if [ "$DRY" = 1 ]; then info "${D}would run:${R} nvim --headless +Lazy! restore +qa"; return 0; fi
+  nvim --headless "+Lazy! restore" +qa >/dev/null 2>&1 || warn "plugin restore failed; open nvim and run :Lazy restore"
+}
+
+apply_ly() {
+  installed ly || { warn "ly is not installed: skipping the login screen"; return 0; }
+  local tmp f changed=0
   tmp="$(mktemp -d)"
   cp "$DOT/system/ly/config.ini" "$DOT/system/ly/startup.sh" "$tmp/"
-  if [ -f "$wall" ] && command -v ffmpeg >/dev/null; then
-    python3 "$DOT/system/ly/make-ly-art.py" "$wall" "$tmp" >/dev/null
+  if [ -f "$WALL" ] && command -v ffmpeg >/dev/null; then
+    python3 "$DOT/system/ly/make-ly-art.py" "$WALL" "$tmp" >/dev/null
   else
-    warn "No wallpaper (or ffmpeg): Ly gets a plain black background"
+    warn "no wallpaper (or ffmpeg): Ly gets a plain black background"
     sed -i 's/^animation = .*/animation = none/' "$tmp/config.ini"
   fi
-  if [ ! -d /etc/ly ]; then
-    warn "ly not installed: skipping the login screen theme"
-    rm -rf "$tmp"; return
-  fi
-  for f in "$tmp"/*; do
-    cmp -s "$f" "/etc/ly/${f##*/}" || changed=1
-  done
+  for f in "$tmp"/*; do cmp -s "$f" "/etc/ly/${f##*/}" || changed=1; done
   if [ "$changed" = 1 ]; then
-    say "Installing the Ly theme to /etc/ly (needs sudo)"
-    for f in config.ini startup.sh; do
-      [ -e "/etc/ly/$f" ] && sudo cp "/etc/ly/$f" "/etc/ly/$f.bak"
-    done
+    say "Ly: installing the login screen to /etc/ly"
+    for f in config.ini startup.sh; do [ -e "/etc/ly/$f" ] && run sudo cp "/etc/ly/$f" "/etc/ly/$f.bak"; done
     for f in "$tmp"/*; do
-      case "$f" in *.sh) sudo install -m 755 "$f" /etc/ly/ ;; *) sudo install -m 644 "$f" /etc/ly/ ;; esac
+      case "$f" in *.sh) run sudo install -m 755 "$f" /etc/ly/ ;; *) run sudo install -m 644 "$f" /etc/ly/ ;; esac
     done
-  fi
+  else info "Ly is already up to date"; fi
   rm -rf "$tmp"
-  if ! systemctl is-enabled --quiet 'ly@tty2.service' 2>/dev/null; then
+  systemctl is-enabled --quiet 'ly@tty2.service' 2>/dev/null || systemctl is-enabled --quiet ly.service 2>/dev/null ||
     warn "Ly is not enabled. To use it: sudo systemctl disable getty@tty2 && sudo systemctl enable ly@tty2"
+}
+
+apply_grub() {
+  installed grub || { warn "GRUB not found (/boot/grub + grub-mkconfig): skipping the boot menu"; return 0; }
+  say "GRUB: drawing the boot menu from the wallpaper and regenerating grub.cfg"
+  run sudo "$DOT/system/grub/install.sh"
+}
+
+reload_running() {
+  [ "$DRY" = 1 ] && return 0
+  if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+    on hyprland && hyprctl reload >/dev/null 2>&1 || true
+    on waybar && pkill -SIGUSR2 -x waybar 2>/dev/null || true
+    on mako && makoctl reload 2>/dev/null || true
   fi
 }
 
-extras() {
-  mkdir -p "$HOME/Pictures/Screenshots" "$HOME/Pictures/Wallpapers"
-  command -v kwriteconfig6 >/dev/null && kwriteconfig6 --file dolphinrc --group UiSettings --key ColorScheme Monochrome || true
-  # Kdenlive picks its own colour scheme (BreezeDark by default); point it at ours
-  command -v kwriteconfig6 >/dev/null && kwriteconfig6 --file kdenliverc --group UiSettings --key ColorScheme Monochrome || true
-  command -v gsettings >/dev/null && gsettings set org.gnome.desktop.interface color-scheme prefer-dark || true
-  if [ ! -f "$HOME/Pictures/Wallpapers/wallpaper.jpg" ]; then
-    warn "No wallpaper yet: put an image at ~/Pictures/Wallpapers/wallpaper.jpg"
-  fi
-}
+[ "$PKGS" = 1 ] && install_packages
+chmod +x "$DOT/local/bin/"* "$DOT"/config/waybar/scripts/*.sh 2>/dev/null || true
 
-[ "${1:-}" = "--no-pkgs" ] || install_pkgs
-link_configs
-install_ly
-extras
-say "Done. Log out and back in (or run: hyprctl reload; pkill waybar; waybar &)"
+on wallpaper && { say "Wallpaper"; apply_wallpaper; }
+for p in hyprland waybar rofi mako terminal nvim btop apps firefox; do
+  on "$p" || continue
+  say "$p"
+  link_part "$p"
+  case "$p" in apps) apply_apps ;; nvim) apply_nvim ;; esac
+done
+on ly && apply_ly
+on grub && apply_grub
+reload_running
+
+echo
+say "Done."
+[ "$MOVED" = 1 ] && info "replaced files were saved in ${BACKUP/#$HOME/\~}"
+on terminal && info "terminal: close all Ghostty windows (pkill ghostty) so the new config loads"
+on firefox && info "firefox: restart it to load the theme"
+on hyprland && [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && info "log in to Hyprland to see it"
+exit 0

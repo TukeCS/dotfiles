@@ -101,18 +101,18 @@ hl.env("XDG_MENU_PREFIX", "arch-")  -- makes Dolphin's "Open With" menu work out
 -- Refer to https://wiki.hypr.land/configuring/core/config-options/
 hl.config({
     general = {
-        -- "glow terminal": near-square windows with a soft glow
+        -- "mono": near-square windows, flat thin borders, no glow
         gaps_in  = 6,
         -- 12 everywhere: screen edges, between windows (2 x gaps_in), and under Waybar.
         -- Top is 4 because Waybar already reserves 8 under its islands for their shadow.
         gaps_out = { top = 4, right = 12, bottom = 12, left = 12 },
 
-        border_size = 2,
+        border_size = 1,
 
-        -- focused window: rust fading into gold; others: a faint warm edge
+        -- focused window: thin muted rust (the wallpaper logo colour); others: dark grey
         col = {
-            active_border   = { colors = {"rgba(e8732aee)", "rgba(f4b942ee)"}, angle = 135 },
-            inactive_border = "rgba(f6ead826)",
+            active_border   = "rgba(9c4a2bff)",
+            inactive_border = "rgba(2a2a2aff)",
         },
 
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -128,18 +128,18 @@ hl.config({
         rounding       = 4,      -- just softened, still square and techy
         rounding_power = 2,
 
-        -- Change transparency of focused and unfocused windows
+        -- windows are always solid: code and terminals never show the wallpaper through
         active_opacity   = 1.0,
-        inactive_opacity = 0.88,
+        inactive_opacity = 1.0,
 
-        -- soft glow: warm rust around the focused window, plain soft shadow on the rest
+        -- no glow: a small, neutral drop shadow only to separate floating windows
         shadow = {
             enabled        = true,
-            range          = 22,
-            render_power   = 3,
-            offset         = {0, 4},
-            color          = "rgba(e8732a40)",
-            color_inactive = "rgba(00000059)",
+            range          = 8,
+            render_power   = 4,
+            offset         = {0, 2},
+            color          = "rgba(00000066)",
+            color_inactive = "rgba(00000033)",
         },
 
         blur = {
@@ -159,25 +159,25 @@ hl.config({
     -- grouped (tabbed) windows: same colours, square tabs with the bar font
     group = {
         col = {
-            border_active          = { colors = {"rgba(e8732aee)", "rgba(f4b942ee)"}, angle = 135 },
-            border_inactive        = "rgba(f6ead826)",
-            border_locked_active   = "rgba(78bfa8ff)",
-            border_locked_inactive = "rgba(f6ead826)",
+            border_active          = "rgba(9c4a2bff)",
+            border_inactive        = "rgba(2a2a2aff)",
+            border_locked_active   = "rgba(d6d6d6ff)",
+            border_locked_inactive = "rgba(2a2a2aff)",
         },
         groupbar = {
             font_family    = "JetBrainsMono Nerd Font",
             font_size      = 11,
             height         = 18,
             rounding       = 2,
-            gradients      = true,
+            gradients      = false,
             gaps_out       = 3,
-            text_color          = "rgba(0e0d0cff)",   -- on the rust active tab
-            text_color_inactive = "rgba(b9ad9cff)",   -- on the dark inactive tabs
+            text_color          = "rgba(f2f2f2ff)",   -- on the rust active tab
+            text_color_inactive = "rgba(8a8a8aff)",   -- on the dark inactive tabs
             col = {
-                active          = "rgba(e8732aee)",
-                inactive        = "rgba(0e0d0cb3)",
-                locked_active   = "rgba(78bfa8ff)",
-                locked_inactive = "rgba(0e0d0cb3)",
+                active          = "rgba(9c4a2bff)",
+                inactive        = "rgba(161616ff)",
+                locked_active   = "rgba(f2f2f2ff)",
+                locked_inactive = "rgba(161616ff)",
             },
         },
     },
@@ -197,7 +197,7 @@ hl.curve("easy",           { type = "spring", mass = 1, stiffness = 238.1191, da
 hl.curve("glide", { type = "bezier", points = { {0.22, 1}, {0.36, 1} } })
 hl.animation({ leaf = "global",        enabled = true,  speed = 8,    bezier = "default" })
 hl.animation({ leaf = "border",        enabled = true,  speed = 6,    bezier = "easeOutQuint" })
-hl.animation({ leaf = "borderangle",   enabled = true,  speed = 60,   bezier = "linear",       style = "loop" })
+hl.animation({ leaf = "borderangle",   enabled = false })
 hl.animation({ leaf = "windows",       enabled = true,  speed = 4.5,  spring = "easy" })
 hl.animation({ leaf = "windowsIn",     enabled = true,  speed = 4,    bezier = "glide",        style = "popin 90%" })
 hl.animation({ leaf = "windowsOut",    enabled = true,  speed = 2.5,  bezier = "easeInOutCubic", style = "popin 90%" })
@@ -262,7 +262,7 @@ hl.config({
         force_default_wallpaper = 0,     -- Set to 0 or 1 to disable the anime mascot wallpapers
         disable_hyprland_logo   = true,
         disable_splash_rendering = true,  -- no random splash text at the bottom before the wallpaper loads
-        background_color        = 0x0e0d0c,  -- warm black behind the wallpaper
+        background_color        = 0x0e0e0e,  -- warm black behind the wallpaper
     },
 })
 

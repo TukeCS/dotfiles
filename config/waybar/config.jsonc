@@ -52,9 +52,9 @@
       "mode": "month",
       "on-scroll": 1,
       "format": {
-        "months":   "<span color='#e8732a'><b>{}</b></span>",
-        "weekdays": "<span color='#b9ad9c'><b>{}</b></span>",
-        "today":    "<span color='#0e0d0c' background='#e8732a'><b>{}</b></span>"
+        "months":   "<span color='#f2f2f2'><b>{}</b></span>",
+        "weekdays": "<span color='#6a6a6a'><b>{}</b></span>",
+        "today":    "<span color='#f2f2f2' background='#9c4a2b'><b>{}</b></span>"
       }
     },
     "actions": {
@@ -89,13 +89,13 @@
   },
 
   "cpu": {
-    "format": "<span color='#f2785c'>󰻠</span>  {usage}%",
+    "format": "<span color='#ea6962'>󰻠</span>  {usage}%",
     "interval": 3,
     "on-click": "ghostty --class=tui.float -e sh -c 'command -v btop >/dev/null && exec btop || exec top'"
   },
 
   "memory": {
-    "format": "<span color='#c79cf0'>󰍛</span>  {percentage}%",
+    "format": "<span color='#d3869b'>󰍛</span>  {percentage}%",
     "interval": 5,
     "tooltip-format": "{used:0.1f} / {total:0.1f} GiB used",
     "on-click": "ghostty --class=tui.float -e sh -c 'command -v btop >/dev/null && exec btop || exec top'"
@@ -103,16 +103,16 @@
 
   "backlight": {
     "device": "amdgpu_bl1",
-    "format": "<span color='#f7d154'>{icon}</span>  {percent}%",
+    "format": "<span color='#d8a657'>{icon}</span>  {percent}%",
     "format-icons": ["󰃞", "󰃟", "󰃠"],
     "on-scroll-up": "brightnessctl -e4 -n2 set 5%+",
     "on-scroll-down": "brightnessctl -e4 -n2 set 5%-"
   },
 
   "pulseaudio": {
-    "format": "<span color='#ee8fb0'>{icon}</span>  {volume}%",
+    "format": "<span color='#7daea3'>{icon}</span>  {volume}%",
     "format-muted": "󰝟  muted",
-    "format-bluetooth": "<span color='#ee8fb0'>󰂰</span>  {volume}%",
+    "format-bluetooth": "<span color='#7daea3'>󰂰</span>  {volume}%",
     "format-icons": { "headphone": "󰋋", "default": ["󰕿", "󰖀", "󰕾"] },
     "scroll-step": 5,
     "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
@@ -144,9 +144,9 @@
 
   "battery": {
     "interval": 30,
-    "format": "<span color='#a6c47a'>{icon}</span>  {capacity}%",
-    "format-charging": "<span color='#a6c47a'>󰂄</span>  {capacity}%",
-    "format-plugged": "<span color='#a6c47a'>󰚥</span>  {capacity}%",
+    "format": "<span color='#a9b665'>{icon}</span>  {capacity}%",
+    "format-charging": "<span color='#a9b665'>󰂄</span>  {capacity}%",
+    "format-plugged": "<span color='#a9b665'>󰚥</span>  {capacity}%",
     "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"],
     "tooltip-format": "{timeTo}  ·  {power:.1f} W",
     "states": { "warning": 25, "critical": 10 }

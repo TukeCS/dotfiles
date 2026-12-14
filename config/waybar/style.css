@@ -1,6 +1,6 @@
-/* "glow terminal": three floating frosted islands, near-square, monospace (left / center / right). Rust #e8732a accent (gold #f4b942 secondary), cream text; status icons each get their own colour (coral cpu, lavender mem,
-   yellow light, pink volume, violet bluetooth, teal wifi, green battery, red power),
-   #f6ead8, warm-black glass rgba(14,13,12,.55). Alerts: amber (warning), red #e5534b (critical). */
+/* "mono": three flat dark islands, near-square, monospace. Greys, with muted colour on the
+   status icons; one rust accent (#b35a35, the wallpaper's logo colour) marks the active workspace. Red is only for
+   real alerts (low battery, urgent workspace). */
 * {
   font-family: "JetBrainsMono Nerd Font";
   font-size: 13px;
@@ -10,96 +10,81 @@
   min-height: 0;
 }
 
-window#waybar { background: transparent; color: #f6ead8; }
+window#waybar { background: transparent; color: #d6d6d6; }
 
-/* the islands */
+/* the islands: nearly solid so text is crisp over any wallpaper */
 .modules-left, .modules-center, .modules-right {
-  background: rgba(14, 13, 12, 0.55);
-  border: 1px solid rgba(246, 234, 216, 0.16);
+  background: rgba(12, 12, 12, 0.92);
+  border: 1px solid #242424;
   border-radius: 4px;
   padding: 0 6px;
-  margin: 0 0 8px 0;   /* the 8px below is room for the shadow */
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.30);
+  margin: 0 0 8px 0;
 }
 
 tooltip {
-  background: rgba(14, 13, 12, 0.92);
-  border: 1px solid rgba(232,115,42, 0.45);
+  background: #121212;
+  border: 1px solid #2e2e2e;
   border-radius: 4px;
 }
-tooltip label { color: #f6ead8; }
+tooltip label { color: #d6d6d6; }
 
 /* ---- left ---- */
 #custom-launcher {
-  font-family: "JetBrainsMono Nerd Font";
   font-size: 16px;
-  color: #e8732a;
+  color: #d6d6d6;
   padding: 0 10px 0 8px;
 }
 
 #workspaces { margin: 0 2px; }
 #workspaces button {
-  color: rgba(246, 234, 216, 0.55);
+  color: #6a6a6a;
   background: transparent;
   padding: 0 7px;
   margin: 6px 1px;
   border-radius: 2px;
   border-bottom: 2px solid transparent;
   box-shadow: none;
-  transition: all 0.2s ease;
+  transition: all 0.15s ease;
 }
-#workspaces button:hover  { color: #f6ead8; background: rgba(246, 234, 216, 0.08); }
-#workspaces button.active {                /* like a terminal cursor under the number */
-  color: #e8732a;
-  font-weight: 800;
-  background: rgba(232,115,42, 0.14);
-  border-bottom-color: #e8732a;
-}
-#workspaces button.urgent { color: #e5534b; border-bottom-color: #e5534b; }
-#workspaces button.empty  { color: rgba(246, 234, 216, 0.28); }
+#workspaces button:hover  { color: #d6d6d6; background: #1c1c1c; }
+#workspaces button.active { color: #f2f2f2; font-weight: 800; border-bottom-color: #b35a35; }
+#workspaces button.urgent { color: #d0675f; border-bottom-color: #d0675f; }
+#workspaces button.empty  { color: #3e3e3e; }
 
-#window { color: #e8732a; padding: 0 10px; }
+#window { color: #8a8a8a; padding: 0 10px; }
 
 /* ---- center ---- */
-#clock {
-  color: #f6ead8;
-  font-weight: 600;
-  padding: 0 14px;
-}
+#clock { color: #f2f2f2; font-weight: 600; padding: 0 14px; }
 
 /* ---- right ---- */
 #tray, #idle_inhibitor, #custom-gpu, #custom-fan, #cpu, #memory,
 #backlight, #pulseaudio, #bluetooth, #network, #battery {
   padding: 0 9px;
-  color: #f6ead8;
+  color: #bdbdbd;
   background: transparent;
 }
 
-#idle_inhibitor { color: #8f8676; }
-#idle_inhibitor.activated { color: #f7d154; }
+/* status icons: gruvbox-material hues (same as Neovim), numbers stay grey */
+#idle_inhibitor             { color: #5e5e5e; }
+#idle_inhibitor.activated   { color: #d8a657; }
 
-#custom-gpu                 { color: #f29a38; }
-#custom-gpu.integrated      { color: #a6c47a; }
-#custom-gpu.pending         { color: #e8732a; font-weight: 700; }
+#custom-gpu                 { color: #e78a4e; }
+#custom-gpu.integrated      { color: #a9b665; }
+#custom-gpu.pending         { color: #b35a35; font-weight: 700; }
 
-#custom-fan                 { color: #f5b78a; }
-#custom-fan.quiet           { color: #6cc5b0; }
-#custom-fan.performance     { color: #f2785c; }
+#custom-fan                 { color: #89b482; }
+#custom-fan.quiet           { color: #a9b665; }
+#custom-fan.performance     { color: #ea6962; }
 
-#bluetooth                  { color: #b48ef0; }
-#network                    { color: #6cc5b0; }
-#bluetooth.connected        { color: #d2b8ff; }
+#bluetooth                  { color: #928374; }
+#bluetooth.connected        { color: #7daea3; }
+#network                    { color: #89b482; }
 
 #pulseaudio.muted, #bluetooth.off, #bluetooth.disabled,
-#network.disconnected       { color: #5d5f72; }
+#network.disconnected       { color: #4a4a4a; }
 
-#battery.warning:not(.charging)  { color: #f29a38; }
-#battery.critical:not(.charging) { color: #0e0d0c; background: #e5534b; border-radius: 2px; margin: 7px 0; }
+#battery.warning:not(.charging)  { color: #d9b066; }
+#battery.critical:not(.charging) { color: #0c0c0c; background: #d0675f; border-radius: 2px; margin: 7px 0; }
 
-#custom-power {
-  font-family: "JetBrainsMono Nerd Font";
-  color: #e5534b;
-  font-size: 15px;
-  padding: 0 10px 0 8px;
-}
-#custom-power:hover { color: #ff7a70; }
+#custom-power { color: #8a8a8a; font-size: 15px; padding: 0 10px 0 8px; }
+#custom-power:hover { color: #d0675f; }

@@ -1,46 +1,60 @@
 # dotfiles
 
-Hyprland setup for Arch Linux. "Glow terminal": near-square (4px) frosted panels with a soft gold glow, gold accent with lake-blue highlights, JetBrains Mono everywhere, terminal-style touches (`❯` titles, `run:` launcher, `whoami` lock screen). Wallpaper (still or animated) is managed by `livewall`. The terminal and Neovim use the Rust-tuned "oxide" colours.
+Hyprland setup for Arch Linux. **"mono"**: near-black and grey, flat and solid (no glow, no see-through
+windows where you work), one muted rust accent taken from the Rust-logo wallpaper. The colour lives where
+it carries meaning: code in Neovim and the terminal use **gruvbox-material** hues, and the Waybar
+status icons use the same ones. JetBrains Mono everywhere.
 
 | Part | What |
 |---|---|
-| Login screen | Ly: your wallpaper as full-screen block art, dark box with a gold border |
-| Window manager | Hyprland (Lua config), hyprpaper |
-| Lock screen | hyprlock: the wallpaper with the same frosted card and corner clock as the login screen |
-| Bar | Waybar with fan-profile (asusctl), GPU mode (supergfxctl), power menu |
-| Launcher | rofi |
-| Terminal | ghostty + fastfetch with a block-art logo |
-| Notifications | mako |
-| Editor | Neovim (Rust / Zig / Python / C / C++): transparent, Icelandic syntax colours, F5–F8 build/run/test/lint, debugger |
-| Monitor | btop with a matching theme (opened from the CPU/memory modules) |
-| Shell | bash prompt and man pages in the same colours |
-| Theme | Qt/KDE colour scheme (Dolphin etc.) and GTK, both in the golden hour palette |
-| Browser | Firefox `userChrome.css` / `userContent.css`: black UI, gold-underlined selected tab, square corners (websites untouched) |
+| Window manager | Hyprland (Lua config): 1px borders, muted rust on the focused window, no glow, solid windows |
+| Bar | Waybar: flat dark islands, coloured status icons, rust underline on the active workspace |
+| Launcher / notifications | rofi, mako: solid dark panels, grey borders |
+| Terminal | Ghostty, solid background, gruvbox-material palette + fastfetch |
+| Editor | Neovim (Rust / Zig / Python / C / C++): gruvbox-material on near-black, F5–F8 build/run/test/lint, debugger |
+| Lock / login / boot | hyprlock, Ly and GRUB, all drawn from the wallpaper |
+| Apps | GTK + Qt/KDE colour schemes (Dolphin, file dialogs), btop theme |
+| Browser | Firefox `userChrome.css` / `userContent.css` (websites untouched) |
+| Wallpaper | `wallpapers/rust.png`, managed by `livewall` (still or animated) |
 
 ## Install
 
 ```sh
 git clone https://github.com/TukeCS/dotfiles ~/dotfiles
 cd ~/dotfiles
-./install.sh            # installs packages, then links configs
-./install.sh --no-pkgs  # only link configs
+./install.sh
 ```
 
-Existing files are moved to `~/.dotfiles-backup/<date>/` before being replaced.
-The configs are symlinks into this repo, so edits you make show up in `git status`.
+A menu lets you pick what to apply. Parts whose app is installed are pre-selected; GRUB is only
+pre-selected if you already use this theme, since it touches the boot menu. Packages are installed
+only for the parts you pick (pacman, plus `mpvpaper` from the AUR if `yay`/`paru` is present).
 
-Ly: its files are copied to `/etc/ly/` with sudo (the old ones are kept as `.bak`), since Ly runs as root.
-The background is made from `~/Pictures/Wallpapers/wallpaper.jpg` by `system/ly/make-ly-art.py`: it picks 16 colours
-from the wallpaper (the most a TTY can show) and draws it with half blocks. Change the wallpaper, then rerun `./install.sh --no-pkgs`.
-To make Ly your login screen: `sudo systemctl disable getty@tty2 && sudo systemctl enable ly@tty2`.
+| Command | Does |
+|---|---|
+| `./install.sh` | menu |
+| `./install.sh --list` | show every part, whether its app is installed and whether the theme is applied / outdated |
+| `./install.sh -y` | no menu: apply the pre-selected parts |
+| `./install.sh --all` | everything, GRUB included (the exact setup) |
+| `./install.sh --only nvim,terminal` | just those parts |
+| `./install.sh --skip grub,ly` | everything pre-selected except those |
+| `./install.sh --no-pkgs` | configs only, no packages |
+| `./install.sh --dry-run` | show what would happen, change nothing |
 
-Neovim: plugins install themselves on first launch. Plugins you only want on one machine can go in
-`~/.config/nvim/lua/local_plugins.lua` (a Lua file returning a list of lazy.nvim specs); it is not part of the repo.
-LSP servers come from pacman: `rust-analyzer zls pyright ruff clang` (clang gives clangd and clang-tidy). The debugger uses `lldb-dap` from `lldb`.
+Parts: `hyprland waybar rofi mako terminal nvim btop apps firefox wallpaper ly grub`.
 
-Firefox: the theme is linked into your default profile; restart Firefox to load it.
-
-Wallpaper is not included: put any image at `~/Pictures/Wallpapers/wallpaper.jpg`.
+- Configs are **symlinks into this repo**, so edits show up in `git status`. Whatever was in the way is
+  moved to `~/.dotfiles-backup/<date>/`. Rerunning is safe: things already linked are skipped.
+- **Wallpaper**: copied to `~/Pictures/Wallpapers/current.png` only if you have none. Ly, GRUB and hyprlock
+  are drawn from that file: after changing it, rerun `./install.sh --only ly,grub`.
+- **Neovim**: plugins are restored at the exact versions in `lazy-lock.json`. LSP servers come from pacman
+  (`rust-analyzer zls pyright ruff clang`, debugger `lldb-dap` from `lldb`). Machine-only plugins can go in
+  `~/.config/nvim/lua/local_plugins.lua` (a Lua file returning lazy.nvim specs); it is not part of the repo.
+- **Ly** files are copied to `/etc/ly/` with sudo (old ones kept as `.bak`). To make Ly your login screen:
+  `sudo systemctl disable getty@tty2 && sudo systemctl enable ly@tty2`.
+- **GRUB**: `system/grub/install.sh` installs `/etc/default/grub` (original kept as `.bak`), draws the theme
+  and regenerates `grub.cfg`.
+- After installing: close all Ghostty windows (`pkill ghostty`) and restart Firefox; Hyprland, Waybar and
+  mako are reloaded for you.
 
 ## Keys
 

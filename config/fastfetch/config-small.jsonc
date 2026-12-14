@@ -9,9 +9,9 @@
   "display": {
     "separator": "  ",
     "color": {
-      "keys": "#e8732a",
-      "title": "#f5ad42",
-      "output": "#ecdfcc",
+      "keys": "#b35a35",
+      "title": "#d8a657",
+      "output": "#d6d6d6",
       "separator": "#6b5a4a"
     },
     "key": { "width": 8 }

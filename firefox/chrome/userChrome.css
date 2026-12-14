@@ -1,21 +1,22 @@
-/* ---- Theme matching Hyprland / waybar / rofi / mako / ghostty ----
-   "glow terminal": ink #14110e, cream #f6ead8, rust accent #e8732a (gold secondary) with a soft glow, lake-blue highlight #5c4415, 3-4px corners, monospace.
-   Same rules as the rest of the desktop: fields have a dim outline that turns gold on focus,
-   popups get a gold border, the active tab is underlined in gold like the active workspace. */
+/* ---- Theme matching Hyprland / waybar / rofi / mako / ghostty / neovim ----
+   "mono": near-black #0e0e0e, grey text #d6d6d6, one muted rust accent #b35a35 (the wallpaper's
+   logo colour), no glow, 3-4px corners, monospace. Fields have a dim outline that turns rust on
+   focus, popups get a quiet grey border, the active tab is underlined in rust like the active
+   Waybar workspace. */
 
 :root {
-  --mono-bg: #14110e;
-  --mono-bg-2: #18140f;
-  --mono-bg-3: #211c17;
-  --mono-border: #3a3027;
-  --mono-fg: #f6ead8;
-  --mono-muted: #b9ad9c;
-  --mono-accent: #e8732a;
-  --mono-accent-dim: #5c4415;
-  --mono-outline: #5a4d40;
-  --mono-red: #e5534b;
-  --mono-amber: #f29a38;
-  --mono-sky: #f7cf72;
+  --mono-bg: #0e0e0e;
+  --mono-bg-2: #161616;
+  --mono-bg-3: #1e1e1e;
+  --mono-border: #262626;
+  --mono-fg: #d6d6d6;
+  --mono-muted: #8a8a8a;
+  --mono-accent: #b35a35;
+  --mono-accent-dim: #2a2a2a;
+  --mono-outline: #333333;
+  --mono-red: #ea6962;
+  --mono-amber: #d8a657;
+  --mono-sky: #7daea3;
 
   --lwt-accent-color: var(--mono-bg) !important;
   --lwt-inactive-accent-color: var(--mono-bg) !important;
@@ -28,7 +29,7 @@
   --toolbar-field-background-color: var(--mono-bg-2) !important;
   --toolbar-field-focus-background-color: var(--mono-bg) !important;
   --toolbar-field-color: var(--mono-fg) !important;
-  --toolbar-field-focus-color: #fffaf0 !important;
+  --toolbar-field-focus-color: #f2f2f2 !important;
   --toolbar-field-border-color: var(--mono-outline) !important;
   --toolbar-field-focus-border-color: var(--mono-accent) !important;
   --toolbarbutton-hover-background: var(--mono-bg-3) !important;
@@ -36,7 +37,7 @@
   --toolbarbutton-border-radius: 4px !important;
   --tab-border-radius: 4px !important;
   --tab-selected-bgcolor: var(--mono-bg-3) !important;
-  --tab-selected-textcolor: #fffaf0 !important;
+  --tab-selected-textcolor: #f2f2f2 !important;
   --tab-hover-background-color: var(--mono-bg-2) !important;
   --tab-loading-fill: var(--mono-accent) !important;
   --tabpanel-background-color: var(--mono-bg) !important;
@@ -44,25 +45,25 @@
   --urlbar-box-bgcolor: var(--mono-bg-2) !important;
   --urlbar-box-hover-bgcolor: var(--mono-bg-3) !important;
   --urlbarView-highlight-background: var(--mono-accent-dim) !important;
-  --urlbarView-highlight-color: #fffaf0 !important;
+  --urlbarView-highlight-color: #f2f2f2 !important;
   --urlbarView-separator-color: var(--mono-border) !important;
   --arrowpanel-background: var(--mono-bg) !important;
   --arrowpanel-color: var(--mono-fg) !important;
-  --arrowpanel-border-color: var(--mono-accent) !important;
+  --arrowpanel-border-color: var(--mono-outline) !important;
   --arrowpanel-border-radius: 4px !important;
   --panel-separator-color: var(--mono-border) !important;
   --panel-item-hover-bgcolor: var(--mono-bg-3) !important;
   --panel-item-active-bgcolor: #262626 !important;
   --menu-background-color: var(--mono-bg) !important;
   --menu-color: var(--mono-fg) !important;
-  --menu-border-color: var(--mono-accent) !important;
+  --menu-border-color: var(--mono-outline) !important;
   --menuitem-hover-background-color: var(--mono-bg-3) !important;
   --sidebar-background-color: var(--mono-bg) !important;
   --sidebar-text-color: var(--mono-fg) !important;
   --sidebar-border-color: var(--mono-border) !important;
   --focus-outline-color: var(--mono-accent) !important;
   --button-primary-bgcolor: var(--mono-accent) !important;
-  --button-primary-color: #14110e !important;
+  --button-primary-color: #0e0e0e !important;
   --border-radius-small: 4px !important;
   --border-radius-medium: 4px !important;
   --border-radius-large: 4px !important;
@@ -91,7 +92,7 @@
 #navigator-toolbox { border-bottom: 1px solid var(--mono-border) !important; }
 #nav-bar { border-top: none !important; }
 
-/* tabs: square, selected tab underlined in gold (like the active workspace in waybar) */
+/* tabs: square, selected tab underlined in rust (like the active workspace in waybar) */
 .tab-background {
   border-radius: 3px !important;
   margin-block: 0 !important;
@@ -100,12 +101,12 @@
 }
 .tabbrowser-tab { color: var(--mono-muted) !important; }
 .tabbrowser-tab:hover { color: var(--mono-fg) !important; }
-.tabbrowser-tab[selected] { color: #fffaf0 !important; }
+.tabbrowser-tab[selected] { color: #f2f2f2 !important; }
 .tabbrowser-tab[selected] .tab-background {
   background: var(--mono-bg-3) !important;
-  box-shadow: inset 0 -2px 0 var(--mono-accent) !important; /* gold underline */
+  box-shadow: inset 0 -2px 0 var(--mono-accent) !important; /* rust underline */
 }
-.tabbrowser-tab[selected] .tab-close-button { color: #fffaf0 !important; }
+.tabbrowser-tab[selected] .tab-close-button { color: #f2f2f2 !important; }
 .tabbrowser-tab[attention] .tab-background { box-shadow: inset 0 -2px 0 var(--mono-amber) !important; }
 .tabbrowser-tab[soundplaying] .tab-audio-button { color: var(--mono-sky) !important; }
 .tab-throbber[busy]::before, .tab-throbber[progress]::before { fill: var(--mono-accent) !important; }
@@ -130,7 +131,7 @@
 #identity-icon-box, #identity-permission-box, .searchmode-switcher, #searchbar > * {
   border-radius: 3px !important;
 }
-::selection { background-color: var(--mono-accent) !important; color: #14110e !important; }
+::selection { background-color: #3a3a3a !important; color: #f2f2f2 !important; }
 
 /* buttons */
 toolbarbutton, .toolbarbutton-icon, .toolbarbutton-badge-stack, .toolbarbutton-text {
@@ -141,7 +142,7 @@ toolbarbutton, .toolbarbutton-icon, .toolbarbutton-badge-stack, .toolbarbutton-t
 menupopup, panel, .panel-arrowcontent, panelview, .menupopup-arrowscrollbox {
   --panel-background: var(--mono-bg) !important;
   --panel-color: var(--mono-fg) !important;
-  --panel-border-color: var(--mono-accent) !important;
+  --panel-border-color: var(--mono-outline) !important;
   --panel-border-radius: 4px !important;
   --panel-shadow-margin: 0px !important;
   --panel-shadow: none !important;
@@ -152,7 +153,7 @@ menupopup menuitem, menupopup menu, .subviewbutton, .panel-subview-body > * {
 }
 menupopup menuitem[_moz-menuactive], menupopup menu[_moz-menuactive] {
   background-color: var(--mono-bg-3) !important;
-  color: #fffaf0 !important;
+  color: #f2f2f2 !important;
 }
 
 /* sidebar */
@@ -172,14 +173,3 @@ findbar { background: var(--mono-bg) !important; color: var(--mono-fg) !importan
 findbar .findbar-textbox { border-radius: 3px !important; border: 1px solid var(--mono-outline) !important; background: var(--mono-bg-2) !important; }
 findbar .findbar-textbox:focus { border-color: var(--mono-accent) !important; }
 findbar .findbar-textbox[status="notfound"] { border-color: var(--mono-red) !important; }
-
-/* ---- glow: same soft gold glow as the focused window in Hyprland ---- */
-#urlbar[focused] > #urlbar-background,
-#searchbar:focus-within {
-  box-shadow: 0 0 0 1px var(--mono-accent), 0 0 14px rgba(232,115,42, 0.35) !important;
-}
-.tabbrowser-tab[selected] .tab-background {
-  box-shadow: inset 0 -2px 0 var(--mono-accent), 0 0 12px rgba(232,115,42, 0.18) !important;
-}
-panel, menupopup { --panel-shadow: 0 4px 20px rgba(232,115,42, 0.22) !important; }
-.urlbarView-row[selected] > .urlbarView-row-inner { box-shadow: inset 2px 0 0 var(--mono-accent) !important; }

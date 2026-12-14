@@ -10,7 +10,7 @@ PALETTE=/etc/ly/palette
 if [ -r "$PALETTE" ]; then
 	COLORS=$(cat "$PALETTE")
 else
-	COLORS="000000 e5534b e8732a f5ad42 7fa6c4 d690ad 78bfa8 ecdfcc 8a7564 e0463a f2913d f7c862 a3c3db e6aec6 98d4c0 fff4e3"
+	COLORS="000000 ea6962 b35a35 d8a657 7daea3 d3869b 89b482 d6d6d6 5e5e5e ea6962 e78a4e e3b871 95c1b7 dfa0b2 a0c59a f2f2f2"
 fi
 
 i=0

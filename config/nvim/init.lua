@@ -373,228 +373,59 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 local plugins = {
-  -- Colorscheme
+  -- Colorscheme: gruvbox-material. Warm, earthy and low-glare, made for long coding sessions;
+  -- its orange matches the rust wallpaper. Same hues as the Ghostty palette and Waybar icons.
+  -- Background darkened to the terminal's near-black.
   {
-    "slugbyte/lackluster.nvim", -- monochrome / greyscale theme
+    "sainnhe/gruvbox-material",
     lazy = false,
     priority = 1000,
-    config = function()
-      require("lackluster").setup({
-        -- transparent: let Ghostty's translucent, blurred background show through
-        tweak_background = { normal = "none", telescope = "none" },
-      })
-      vim.cmd.colorscheme("lackluster-night")
-
-      -- "oxide": rust palette on top of the greyscale base (same colours as the desktop).
-      -- Warm metals for the language itself, cooler oxides for types/lifetimes so
-      -- Rust code stays easy to scan. One hue per kind of thing.
-      local c = {
-        rust    = "#e8732a", -- keywords (fn, let, match, impl), UI accent
-        orange  = "#f2913d", -- self, builtins
-        gold    = "#f7c862", -- functions / methods
-        amber   = "#f5ad42", -- warnings, current search
-        ember   = "#f2603f", -- macros (println!, vec!)
-        copper  = "#c98a5e", -- attributes #[derive], escapes
-        olive   = "#b5bd68", -- strings
-        patina  = "#78bfa8", -- types, structs, enums, traits
-        steel   = "#8fb2c9", -- lifetimes, modules / crates
-        rose    = "#d690ad", -- numbers, booleans, constants, enum variants
-        sand    = "#d4bfa4", -- parameters, fields
-        text    = "#ecdfcc", -- variables
-        ash     = "#b39b84", -- operators
-        dust    = "#8a7563", -- punctuation
-        rustbrown = "#7d6656", -- comments
-        red     = "#e0463a", -- errors
+    init = function()
+      vim.g.gruvbox_material_background = "hard"
+      vim.g.gruvbox_material_foreground = "material"
+      vim.g.gruvbox_material_enable_bold = 1
+      vim.g.gruvbox_material_enable_italic = 1
+      vim.g.gruvbox_material_disable_italic_comment = 0
+      vim.g.gruvbox_material_diagnostic_virtual_text = "colored"
+      vim.g.gruvbox_material_diagnostic_line_highlight = 0
+      vim.g.gruvbox_material_float_style = "dim"
+      vim.g.gruvbox_material_better_performance = 1
+      vim.g.gruvbox_material_colors_override = {
+        bg_dim = { "#0a0a0a", "232" }, bg0 = { "#0e0e0e", "233" }, bg1 = { "#181818", "234" },
+        bg2 = { "#1e1e1e", "235" }, bg3 = { "#272727", "236" }, bg4 = { "#2e2e2e", "237" },
+        bg5 = { "#3a3a3a", "239" },
+        bg_statusline1 = { "#161616", "234" }, bg_statusline2 = { "#1e1e1e", "235" },
+        bg_statusline3 = { "#2e2e2e", "237" },
       }
-      local set = function(group, opts) vim.api.nvim_set_hl(0, group, opts) end
-      for group, opts in pairs({
-        Normal = { fg = c.text },
-        Keyword = { fg = c.rust, bold = true }, Statement = { fg = c.rust, bold = true },
-        Conditional = { fg = c.rust, bold = true }, Repeat = { fg = c.rust, bold = true },
-        Exception = { fg = c.rust, bold = true }, StorageClass = { fg = c.rust },
-        ["@keyword"] = { fg = c.rust, bold = true }, ["@keyword.return"] = { fg = c.rust, bold = true },
-        ["@keyword.function"] = { fg = c.rust, bold = true }, ["@keyword.import"] = { fg = c.rust },
-        ["@keyword.operator"] = { fg = c.rust }, ["@keyword.modifier"] = { fg = c.rust },
-        ["@keyword.repeat"] = { fg = c.rust, bold = true }, ["@keyword.conditional"] = { fg = c.rust, bold = true },
-        ["@keyword.exception"] = { fg = c.rust, bold = true }, ["@keyword.type"] = { fg = c.rust, bold = true },
-        String = { fg = c.olive }, ["@string"] = { fg = c.olive },
-        Character = { fg = c.olive }, ["@character"] = { fg = c.olive },
-        ["@string.escape"] = { fg = c.copper, bold = true }, ["@string.special"] = { fg = c.copper },
-        ["@string.regexp"] = { fg = c.copper },
-        Function = { fg = c.gold, bold = true }, ["@function"] = { fg = c.gold, bold = true },
-        ["@function.call"] = { fg = c.gold }, ["@function.method"] = { fg = c.gold, bold = true },
-        ["@function.method.call"] = { fg = c.gold }, ["@constructor"] = { fg = c.patina },
-        ["@function.builtin"] = { fg = c.orange }, ["@function.macro"] = { fg = c.ember, bold = true },
-        Macro = { fg = c.ember, bold = true }, PreProc = { fg = c.copper },
-        Type = { fg = c.patina }, ["@type"] = { fg = c.patina }, ["@type.builtin"] = { fg = c.patina, italic = true },
-        ["@type.definition"] = { fg = c.patina, bold = true },
-        Number = { fg = c.rose }, Float = { fg = c.rose }, ["@number"] = { fg = c.rose },
-        ["@number.float"] = { fg = c.rose },
-        Boolean = { fg = c.rose }, ["@boolean"] = { fg = c.rose },
-        Constant = { fg = c.rose }, ["@constant"] = { fg = c.rose },
-        ["@constant.builtin"] = { fg = c.rose, italic = true },
-        ["@variable"] = { fg = c.text }, ["@variable.builtin"] = { fg = c.orange, italic = true }, -- self
-        ["@variable.parameter"] = { fg = c.sand }, ["@variable.member"] = { fg = c.sand },
-        ["@property"] = { fg = c.sand }, ["@field"] = { fg = c.sand },
-        ["@module"] = { fg = c.steel }, ["@label"] = { fg = c.steel, italic = true }, -- 'a lifetimes
-        ["@attribute"] = { fg = c.copper }, ["@attribute.builtin"] = { fg = c.copper },
-        Operator = { fg = c.ash }, ["@operator"] = { fg = c.ash },
-        ["@punctuation"] = { fg = c.dust }, ["@punctuation.bracket"] = { fg = c.dust },
-        ["@punctuation.delimiter"] = { fg = c.dust }, ["@punctuation.special"] = { fg = c.copper },
-        Comment = { fg = c.rustbrown, italic = true }, ["@comment"] = { fg = c.rustbrown, italic = true },
-        ["@comment.documentation"] = { fg = "#9c8470", italic = true }, -- /// doc comments a bit brighter
-        ["@comment.todo"] = { fg = "#0e0b09", bg = c.amber, bold = true },
-        ["@comment.error"] = { fg = "#0e0b09", bg = c.red, bold = true },
-        ["@comment.warning"] = { fg = "#0e0b09", bg = c.amber, bold = true },
-        ["@comment.note"] = { fg = "#0e0b09", bg = c.steel, bold = true },
-        Todo = { fg = "#0e0b09", bg = c.amber, bold = true },
-        ["@markup.heading"] = { fg = c.rust, bold = true }, ["@markup.link"] = { fg = c.steel, underline = true },
-        ["@markup.raw"] = { fg = c.olive }, ["@markup.strong"] = { bold = true },
-        ["@markup.italic"] = { italic = true }, ["@markup.list"] = { fg = c.copper },
-
-        -- rust-analyzer semantic tokens (these win over tree-sitter when the LSP is running)
-        ["@lsp.type.lifetime"] = { fg = c.steel, italic = true },
-        ["@lsp.type.macro"] = { fg = c.ember, bold = true },
-        ["@lsp.type.derive"] = { fg = c.copper },
-        ["@lsp.type.attribute"] = { fg = c.copper },
-        ["@lsp.type.decorator"] = { fg = c.copper },
-        ["@lsp.type.interface"] = { fg = c.patina, italic = true },         -- traits
-        ["@lsp.type.struct"] = { fg = c.patina },
-        ["@lsp.type.enum"] = { fg = c.patina },
-        ["@lsp.type.enumMember"] = { fg = c.rose },                         -- Some, None, Ok, Err
-        ["@lsp.type.typeParameter"] = { fg = c.patina, italic = true },     -- <T>
-        ["@lsp.type.typeAlias"] = { fg = c.patina },
-        ["@lsp.type.builtinType"] = { fg = c.patina, italic = true },       -- u32, str
-        ["@lsp.type.selfKeyword"] = { fg = c.orange, italic = true },
-        ["@lsp.type.selfTypeKeyword"] = { fg = c.patina, italic = true },   -- Self
-        ["@lsp.type.namespace"] = { fg = c.steel },
-        ["@lsp.type.crateRoot"] = { fg = c.steel, italic = true },
-        ["@lsp.type.parameter"] = { fg = c.sand },
-        ["@lsp.type.property"] = { fg = c.sand },
-        ["@lsp.type.const"] = { fg = c.rose },
-        ["@lsp.type.static"] = { fg = c.rose, italic = true },
-        ["@lsp.type.formatSpecifier"] = { fg = c.copper, bold = true },     -- {} {:?} inside format!
-        ["@lsp.type.escapeSequence"] = { fg = c.copper, bold = true },
-        ["@lsp.type.unresolvedReference"] = { undercurl = true, sp = c.red },
-        ["@lsp.mod.mutable"] = { underline = true },                        -- let mut x: x is underlined
-        ["@lsp.mod.unsafe"] = { fg = c.red, bold = true },                  -- unsafe fn / unsafe ops
-        ["@lsp.typemod.keyword.unsafe"] = { fg = c.red, bold = true },
-        ["@lsp.mod.consuming"] = { italic = true },                         -- self moved into the call
-        ["@lsp.typemod.function.unsafe"] = { fg = c.red, bold = true },
-        ["@lsp.typemod.method.unsafe"] = { fg = c.red, bold = true },
-
-        -- UI
-        CursorLineNr = { fg = c.rust, bold = true }, LineNr = { fg = "#4e3f33" },
-        CursorLine = { bg = "#1a1410" }, ColorColumn = { bg = "#1a1410" },
-        -- selection: deep rust background, clearly visible against the dark editor
-        Visual = { bg = "#6b3415" }, VisualNOS = { bg = "#6b3415" },
-        Search = { fg = "#0e0b09", bg = c.gold }, IncSearch = { fg = "#0e0b09", bg = c.rust, bold = true },
-        CurSearch = { fg = "#0e0b09", bg = c.rust, bold = true }, Substitute = { fg = "#0e0b09", bg = c.ember },
-        MatchParen = { fg = c.amber, bg = "#3a2a1e", bold = true },
-        Directory = { fg = c.rust }, Title = { fg = c.rust, bold = true },
-        Pmenu = { fg = c.text, bg = "#1a1410" }, PmenuSel = { fg = "#0e0b09", bg = c.rust, bold = true },
-        PmenuSbar = { bg = "#2a2019" }, PmenuThumb = { bg = c.rust },
-        FloatBorder = { fg = c.rust }, FloatTitle = { fg = c.rust, bold = true },
-        WinSeparator = { fg = "#3a2c22" }, NonText = { fg = "#4e3f33" }, Whitespace = { fg = "#3a2c22" },
-        Cursor = { fg = "#0e0b09", bg = c.rust },
-        StatusLine = { fg = c.sand }, StatusLineNC = { fg = c.dust },
-        WildMenu = { fg = "#0e0b09", bg = c.rust },
-        TelescopeSelection = { fg = c.text, bg = "#4a2610", bold = true },
-        TelescopeSelectionCaret = { fg = c.rust, bg = "#4a2610", bold = true },
-        TelescopeMatching = { fg = c.amber, bold = true },
-        TelescopeBorder = { fg = c.rust }, TelescopePromptBorder = { fg = c.rust },
-        TelescopePromptPrefix = { fg = c.rust }, TelescopeTitle = { fg = c.rust, bold = true },
-        BlinkCmpMenuSelection = { fg = "#0e0b09", bg = c.rust, bold = true },
-        BlinkCmpLabelMatch = { fg = c.amber, bold = true },
-        BlinkCmpMenuBorder = { fg = c.rust }, BlinkCmpDocBorder = { fg = c.rust },
-        WhichKey = { fg = c.rust }, WhichKeyGroup = { fg = c.patina }, WhichKeyDesc = { fg = c.text },
-        OilDir = { fg = c.rust, bold = true },
-        FlashLabel = { fg = "#0e0b09", bg = c.ember, bold = true },
-        FlashMatch = { fg = c.amber }, FlashCurrent = { fg = c.gold, bold = true },
-        FlashBackdrop = { fg = "#5a4838" },
-        TreesitterContext = { bg = "#1a1410" }, TreesitterContextBottom = { underline = true, sp = "#3a2c22" },
-        SnacksIndent = { fg = "#2a2019" }, SnacksIndentScope = { fg = "#5a4030" },
-        SnacksPickerDir = { fg = c.dust }, SnacksPickerTree = { fg = "#3a2c22" },
-        SnacksPickerMatch = { fg = c.amber, bold = true },
-        SnacksPickerListCursorLine = { bg = "#4a2610" },
-        DapUIScope = { fg = c.rust }, DapUIType = { fg = c.patina },
-        LspInlayHint = { fg = "#7d6656", bg = "#16110d", italic = true },
-        LspReferenceText = { bg = "#2e2219" }, LspReferenceRead = { bg = "#2e2219" },
-        LspReferenceWrite = { bg = "#3d2a1c", underline = true },
-        -- Diagnostics / git
-        DiagnosticError = { fg = c.red }, DiagnosticWarn = { fg = c.amber },
-        DiagnosticInfo = { fg = c.steel }, DiagnosticHint = { fg = c.patina },
-        DiagnosticOk = { fg = c.olive },
-        DiagnosticUnderlineError = { undercurl = true, sp = c.red },
-        DiagnosticUnderlineWarn = { undercurl = true, sp = c.amber },
-        DiagnosticUnderlineInfo = { undercurl = true, sp = c.steel },
-        DiagnosticUnderlineHint = { undercurl = true, sp = c.patina },
-        DiagnosticVirtualTextError = { fg = c.red, bg = "#2a1310" },
-        DiagnosticVirtualTextWarn = { fg = c.amber, bg = "#2a1f10" },
-        DiagnosticVirtualTextInfo = { fg = c.steel, bg = "#121a20" },
-        DiagnosticVirtualTextHint = { fg = c.patina, bg = "#10201b" },
-        DiffAdd = { fg = c.olive }, Added = { fg = c.olive }, GitSignsAdd = { fg = c.olive },
-        DiffChange = { fg = c.amber }, Changed = { fg = c.amber }, GitSignsChange = { fg = c.amber },
-        DiffDelete = { fg = c.red }, Removed = { fg = c.red }, GitSignsDelete = { fg = c.red },
-        -- crates.nvim (Cargo.toml)
-        CratesNvimVersion = { fg = c.rustbrown }, CratesNvimUpgrade = { fg = c.amber },
-        CratesNvimError = { fg = c.red }, CratesNvimLoading = { fg = c.dust },
-      }) do set(group, opts) end
-
-      -- transparency: clear the backgrounds that would otherwise paint solid black
-      -- (the completion popup keeps its background so it stays readable over code)
-      for _, group in ipairs({
-        "Normal", "NormalNC", "NormalFloat", "FloatBorder", "FloatTitle", "SignColumn",
-        "LineNr", "CursorLineNr", "FoldColumn", "EndOfBuffer", "WinSeparator", "StatusLine",
-        "StatusLineNC", "TabLine", "TabLineFill", "MsgArea",
-        "TelescopeNormal", "TelescopeBorder", "TelescopePromptNormal", "TelescopePromptBorder",
-        "TelescopeResultsNormal", "TelescopePreviewNormal", "WhichKeyNormal", "WhichKeyBorder",
-        "GitSignsAdd", "GitSignsChange", "GitSignsDelete", "DiagnosticSignError",
-        "DiagnosticSignWarn", "DiagnosticSignInfo", "DiagnosticSignHint",
-      }) do
-        local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
-        hl.bg = nil
-        hl.ctermbg = nil
-        vim.api.nvim_set_hl(0, group, hl)
-      end
+    end,
+    config = function()
+      vim.api.nvim_create_autocmd("ColorScheme", {
+        pattern = "gruvbox-material",
+        callback = function()
+          local set = function(g, o) vim.api.nvim_set_hl(0, g, o) end
+          set("CursorLineNr", { fg = "#e78a4e", bold = true }) -- your line, in rust-orange
+          set("WinSeparator", { fg = "#272727" })
+          set("@lsp.mod.mutable", { underline = true })       -- let mut x: x is underlined
+          set("@lsp.mod.unsafe", { fg = "#ea6962", bold = true })
+        end,
+      })
+      vim.cmd.colorscheme("gruvbox-material")
     end,
   },
 
-  -- Statusline
-  { "nvim-lualine/lualine.nvim", opts = function()
-    -- oxide colours: mode block changes colour per mode, middle stays transparent
-    local bg, fg, dim = "#1a1410", "#ecdfcc", "#8a7563"
-    local function mode(col)
-      return {
-        a = { fg = "#0e0b09", bg = col, gui = "bold" },
-        b = { fg = col, bg = bg },
-        c = { fg = fg, bg = "NONE" },
-      }
-    end
-    local theme = {
-      normal   = mode("#e8732a"),  -- rust
-      insert   = mode("#b5bd68"),  -- olive
-      visual   = mode("#f7c862"),  -- gold
-      replace  = mode("#e0463a"),  -- red
-      command  = mode("#78bfa8"),  -- patina
-      terminal = mode("#8fb2c9"),  -- steel
-      inactive = { a = { fg = dim, bg = bg }, b = { fg = dim, bg = bg }, c = { fg = dim, bg = "NONE" } },
-    }
-    return {
-      options = { theme = theme, globalstatus = true,
-                  section_separators = "", component_separators = "│" },
-      sections = {
-        lualine_c = { { "filename", path = 1 } },   -- path relative to the project
-        lualine_x = { "diagnostics", "filetype" },
-      },
-      -- top bar: open buffers (Shift+h / Shift+l to switch)
-      tabline = {
-        lualine_a = { { "buffers", mode = 0, symbols = { alternate_file = "" },
-                        buffers_color = { active = { fg = "#0e0b09", bg = "#e8732a", gui = "bold" },
-                                          inactive = { fg = dim, bg = "NONE" } } } },
-      },
-    }
-  end },
+  -- Statusline: follows the colorscheme, mode block coloured so you always know the mode
+  { "nvim-lualine/lualine.nvim", opts = {
+    options = { theme = "auto", globalstatus = true,
+                section_separators = "", component_separators = "│" },
+    sections = {
+      lualine_c = { { "filename", path = 1 } },   -- path relative to the project
+      lualine_x = { "diagnostics", "filetype" },
+    },
+    -- top bar: open buffers (Shift+h / Shift+l to switch)
+    tabline = {
+      lualine_a = { { "buffers", mode = 0, symbols = { alternate_file = "" } } },
+    },
+  } },
 
   -- Icons (your terminal has a Nerd Font)
   { "nvim-tree/nvim-web-devicons", lazy = true },

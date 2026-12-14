@@ -1,40 +1,43 @@
-# ---- Theme "oxide": warm black, rust-orange accent (same palette as Neovim and the desktop) ----
-confirm-close-surface = false 
+# ---- Theme "mono": neutral black and white (same palette as Neovim and the desktop) ----
+confirm-close-surface = false
 font-family = JetBrainsMono Nerd Font
 font-size = 12
-background = #0e0b09
-foreground = #ecdfcc
-cursor-color = #e8732a
-cursor-text = #0e0b09
-# selection: solid rust with dark text, so it is obvious what is selected
-selection-background = #e8732a
-selection-foreground = #0e0b09
+font-feature = -calt
+adjust-cell-height = 10%
+background = #0e0e0e
+foreground = #d6d6d6
+cursor-color = #f2f2f2
+cursor-text = #0e0e0e
+cursor-style-blink = false
+selection-background = #3a3a3a
+selection-foreground = #f2f2f2
 
-# 16 terminal colours. Hues stay where programs expect them (red = error, green = ok,
-# yellow = warning, blue/cyan/magenta distinct) so compiler/git output reads the same,
-# just warmer. All readable on the dark background.
-palette = 0=#1c1612
-palette = 1=#e0463a
+# 16 terminal colours: gruvbox-material hues (same as Neovim and the Waybar icons) on
+# neutral greys. Red = error, green = ok, yellow = warning, as programs expect.
+palette = 0=#1a1a1a
+palette = 1=#ea6962
 palette = 2=#a9b665
-palette = 3=#f5ad42
-palette = 4=#7fa6c4
-palette = 5=#d690ad
-palette = 6=#78bfa8
-palette = 7=#d9cab4
-palette = 8=#8a7564
-palette = 9=#f26a5c
-palette = 10=#c3d07a
-palette = 11=#f7c862
-palette = 12=#a3c3db
-palette = 13=#e6aec6
-palette = 14=#98d4c0
-palette = 15=#fff4e3
-window-padding-x = 10
+palette = 3=#d8a657
+palette = 4=#7daea3
+palette = 5=#d3869b
+palette = 6=#89b482
+palette = 7=#c8c8c8
+palette = 8=#5e5e5e
+palette = 9=#f2827c
+palette = 10=#bcc77f
+palette = 11=#e3b871
+palette = 12=#95c1b7
+palette = 13=#dfa0b2
+palette = 14=#a0c59a
+palette = 15=#f2f2f2
+window-padding-x = 12
 window-padding-y = 10
+window-padding-balance = true
+window-padding-color = extend
 window-decoration = false
-# same see-through as the Waybar islands
-background-opacity = 0.55
-background-blur = true
+# solid: text sits on a flat background, nothing from the wallpaper bleeds through
+background-opacity = 1.0
+background-blur = false
 
 # ---- Fast window opening ----
 # One resident Ghostty process (started by Hyprland at login) serves every window,
