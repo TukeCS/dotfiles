@@ -49,3 +49,6 @@ if [[ -z "$FASTFETCH_SHOWN" ]]; then
     _ff_stop() { (( _ff_n++ )) && { trap - WINCH; PROMPT_COMMAND=${PROMPT_COMMAND/_ff_stop;/}; }; }
     PROMPT_COMMAND="_ff_stop;${PROMPT_COMMAND}"
 fi
+
+# Hermes Agent command
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac

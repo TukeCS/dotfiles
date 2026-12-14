@@ -1,10 +1,10 @@
-# "glow terminal": frosted card (blurred by Hyprland), near-square, monospace, thin warm edge,
-# cream text with gold app names, red only for critical.
+# "mono": solid dark card, near-square, monospace, thin grey edge. Dim app name,
+# bold summary, body below. Red only for critical.
 font=JetBrainsMono Nerd Font 10.5
-background-color=#0e0d0cb3
-text-color=#f6ead8
-border-color=#e8732a66
-progress-color=over #2f4475
+background-color=#0c0c0cf5
+text-color=#d6d6d6
+border-color=#2e2e2e
+progress-color=over #2a2a2a
 border-size=1
 border-radius=4
 padding=14,18
@@ -14,17 +14,15 @@ width=380
 default-timeout=5000
 icons=1
 max-icon-size=40
-# app name dim like the box labels, summary bold, body below
-format=<span foreground="#e8732a">%a</span>\n<b>%s</b>\n%b
+format=<span foreground="#7a7a7a">%a</span>\n<b>%s</b>\n%b
 
 [app-name=""]
 format=<b>%s</b>\n%b
 
 [urgency=low]
-border-color=#f6ead826
-text-color=#c9bfb0
+text-color=#8a8a8a
 
 [urgency=critical]
-border-color=#e5534b
+border-color=#d0675f
 default-timeout=0
-format=<span foreground="#e5534b">%a</span>\n<b>%s</b>\n%b
+format=<span foreground="#d0675f">%a</span>\n<b>%s</b>\n%b

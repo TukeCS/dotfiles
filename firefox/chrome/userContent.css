@@ -2,25 +2,25 @@
 
 /* blank tabs: black instead of white flash */
 @-moz-document url("about:blank") {
-  html, body { background-color: #14110e !important; }
+  html, body { background-color: #0e0e0e !important; }
 }
 
 /* new tab / home / settings / about:* pages */
 @-moz-document url-prefix("about:"), url-prefix("chrome:"), url-prefix("moz-extension:") {
   :root {
-    --mono-bg: #14110e;
-    --mono-bg-2: #18140f;
-    --mono-bg-3: #211c17;
-    --mono-border: #3a3027;
-    --mono-fg: #f6ead8;
-    --mono-muted: #b9ad9c;
-    --mono-accent: #e8732a;
-    --mono-accent-dim: #5c4415;
-    --mono-outline: #5a4d40;
-    --mono-sky: #f7cf72;
-    --mono-lupine: #d69ac0;
-    --mono-red: #e5534b;
-    --mono-amber: #f29a38;
+    --mono-bg: #0e0e0e;
+    --mono-bg-2: #161616;
+    --mono-bg-3: #1e1e1e;
+    --mono-border: #262626;
+    --mono-fg: #d6d6d6;
+    --mono-muted: #8a8a8a;
+    --mono-accent: #b35a35;
+    --mono-accent-dim: #2a2a2a;
+    --mono-outline: #333333;
+    --mono-sky: #7daea3;
+    --mono-lupine: #d3869b;
+    --mono-red: #ea6962;
+    --mono-amber: #d8a657;
 
     --newtab-background-color: var(--mono-bg) !important;
     --newtab-background-color-secondary: var(--mono-bg-2) !important;
@@ -44,11 +44,11 @@
     --in-content-item-hover: var(--mono-bg-3) !important;
     --in-content-item-selected: var(--mono-accent-dim) !important;
     --in-content-primary-button-background: var(--mono-accent) !important;
-    --in-content-primary-button-background-hover: #b9d15a !important;
-    --in-content-primary-button-text-color: #14110e !important;
+    --in-content-primary-button-background-hover: #c4683f !important;
+    --in-content-primary-button-text-color: #0e0e0e !important;
     --in-content-focus-outline-color: var(--mono-accent) !important;
     --in-content-link-color: var(--mono-sky) !important;
-    --in-content-link-color-hover: #f7cf72 !important;
+    --in-content-link-color-hover: #95c1b7 !important;
     --in-content-link-color-visited: var(--mono-lupine) !important;
     --text-color-error: var(--mono-red) !important;
     --icon-color-critical: var(--mono-red) !important;
@@ -62,10 +62,10 @@
     --border-color: var(--mono-border) !important;
     --border-color-card: var(--mono-border) !important;
     --color-accent-primary: var(--mono-accent) !important;
-    --color-accent-primary-hover: #b9d15a !important;
-    --button-text-color-primary: #14110e !important;
+    --color-accent-primary-hover: #c4683f !important;
+    --button-text-color-primary: #0e0e0e !important;
     --link-color: var(--mono-sky) !important;
-    --link-color-hover: #f7cf72 !important;
+    --link-color-hover: #95c1b7 !important;
     --link-color-active: var(--mono-lupine) !important;
     --border-color-interactive: var(--mono-outline) !important;
     --focus-outline-color: var(--mono-accent) !important;
@@ -80,7 +80,7 @@
     accent-color: var(--mono-accent) !important;
   }
   html, body { background-color: var(--mono-bg) !important; color: var(--mono-fg); }
-  ::selection { background-color: var(--mono-accent) !important; color: #14110e !important; }
+  ::selection { background-color: #3a3a3a !important; color: #f2f2f2 !important; }
   input, select, button, moz-input-search, moz-button, .category, search-textbox,
   #searchInput, .search-container { border-radius: 3px !important; }
 }
