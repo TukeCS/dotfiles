@@ -256,6 +256,9 @@ missing_pkgs() {   # packages the selected parts need that are not installed yet
 need_sudo() { on ly || on grub || { [ "$PKGS" = 1 ] && [ -n "$(missing_pkgs)" ]; }; }
 if [ "$DRY" = 0 ] && need_sudo && [ "$(id -u)" != 0 ]; then
   say "Some steps need sudo (packages / login screen / boot menu)"
+  if ! sudo -n true 2>/dev/null && [ ! -t 0 ]; then
+    die "sudo needs your password but there is no terminal to ask in. Run this from a normal terminal window, or pick parts that don't need sudo (e.g. --skip ly,grub --no-pkgs)."
+  fi
   sudo -v || die "sudo failed"
 fi
 
