@@ -1,0 +1,4 @@
+# Cursor for apps that ignore the desktop settings (X11 / XWayland)
+[Icon Theme]
+Name=Default
+Inherits=Bibata-Modern-Classic
