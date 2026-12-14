@@ -69,7 +69,8 @@ end)
 
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
-hl.env("XCURSOR_THEME", "Adwaita")
+hl.env("XCURSOR_THEME", "Bibata-Modern-Classic")   -- black with a thin white edge (AUR: bibata-cursor-theme-bin)
+hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Classic")
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("XDG_MENU_PREFIX", "arch-")  -- makes Dolphin's "Open With" menu work outside KDE

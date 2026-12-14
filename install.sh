@@ -29,8 +29,8 @@ warn() { printf '%s!!%s %s\n' "$B$YEL" "$R" "$*"; }
 die()  { printf '%serror:%s %s\n' "$B$RED" "$R" "$*" >&2; exit 1; }
 
 # ---------------------------------------------------------------- the parts you can pick
-PARTS=(hyprland waybar rofi mako terminal git nvim btop apps firefox wallpaper ly grub)
-declare -A DESC PKG
+PARTS=(hyprland waybar rofi mako terminal git nvim btop mpv apps cursor firefox wallpaper ly grub)
+declare -A DESC PKG AUR
 DESC[hyprland]="Hyprland, hyprlock, screenshot + wallpaper scripts"
 DESC[waybar]="Waybar status bar"
 DESC[rofi]="rofi app launcher"
@@ -39,6 +39,8 @@ DESC[terminal]="Ghostty, fastfetch, bash prompt"
 DESC[git]="git diffs through delta, gruvbox-material colours"
 DESC[nvim]="Neovim: gruvbox-material, LSPs, locked plugins"
 DESC[btop]="btop system monitor theme"
+DESC[mpv]="mpv on-screen controls and messages"
+DESC[cursor]="Bibata Modern Classic cursor (AUR)"
 DESC[apps]="GTK + Qt/KDE app colours (Dolphin, file dialogs)"
 DESC[firefox]="Firefox UI theme (websites untouched)"
 DESC[wallpaper]="Rust wallpaper (only if you have none yet)"
@@ -53,17 +55,24 @@ PKG[terminal]="ghostty fastfetch less ttf-jetbrains-mono-nerd"
 PKG[git]="git git-delta"
 PKG[nvim]="neovim git ripgrep fd gcc rust-analyzer zls pyright ruff clang lldb"
 PKG[btop]="btop"
+PKG[mpv]="mpv ttf-jetbrains-mono-nerd"
+PKG[cursor]=""
 PKG[apps]="qt5ct qt6ct qt6-wayland breeze breeze-icons dolphin"
 PKG[firefox]="firefox"
 PKG[wallpaper]=""
 PKG[ly]="ly python ffmpeg"
 PKG[grub]="python ffmpeg"
 
+# from the AUR, with yay or paru (skipped with a note if neither is installed)
+AUR[hyprland]="mpvpaper"          # only for animated wallpapers
+AUR[cursor]="bibata-cursor-theme-bin"
+
 # is the program for this part on the machine?
 installed() {
   case "$1" in
     hyprland) command -v Hyprland >/dev/null || command -v hyprctl >/dev/null ;;
     terminal) command -v ghostty >/dev/null ;;
+    cursor)   [ -d /usr/share/icons/Bibata-Modern-Classic ] ;;
     apps)     command -v dolphin >/dev/null || command -v qt6ct >/dev/null || [ -d "$HOME/.config/gtk-3.0" ] ;;
     wallpaper) return 0 ;;
     ly)       [ -d /etc/ly ] || command -v ly >/dev/null ;;
@@ -86,6 +95,9 @@ links() {
     git)      d="config/git" ;;
     nvim)     d="config/nvim" ;;
     btop)     d="config/btop" ;;
+    mpv)      d="config/mpv" ;;
+    cursor)   echo "config/kcminputrc|$HOME/.config/kcminputrc"
+              echo "local/share/icons/default/index.theme|$HOME/.local/share/icons/default/index.theme" ;;
     apps)     d="config/gtk-3.0 config/gtk-4.0 config/qt5ct config/qt6ct"
               echo "config/kdeglobals|$HOME/.config/kdeglobals"
               echo "local/share/color-schemes/Oxide.colors|$HOME/.local/share/color-schemes/Oxide.colors" ;;
@@ -139,8 +151,9 @@ status() {
 # pre-selected in the menu: installed apps; GRUB only if you already use this theme
 default_on() {
   case "$1" in
-    grub) grep -qs '^GRUB_THEME=.*/glass/' /etc/default/grub ;;
-    *)    installed "$1" ;;
+    grub)   grep -qs '^GRUB_THEME=.*/glass/' /etc/default/grub ;;
+    cursor) return 0 ;;   # harmless, and it is what installs the cursor
+    *)      installed "$1" ;;
   esac
 }
 
@@ -249,6 +262,11 @@ say "Applying: ${SEL[*]}"
 [ "$DRY" = 1 ] && info "${YEL}dry run: nothing is changed${R}"
 
 # ---------------------------------------------------------------- steps
+missing_aur() {
+  command -v pacman >/dev/null || return 0
+  local s a
+  for s in "${SEL[@]}"; do for a in ${AUR[$s]:-}; do pacman -Qq "$a" >/dev/null 2>&1 || echo "$a"; done; done
+}
 missing_pkgs() {   # packages the selected parts need that are not installed yet
   command -v pacman >/dev/null || return 0
   local p
@@ -256,7 +274,7 @@ missing_pkgs() {   # packages the selected parts need that are not installed yet
     pacman -Qq "$p" >/dev/null 2>&1 || echo "$p"
   done
 }
-need_sudo() { on ly || on grub || { [ "$PKGS" = 1 ] && [ -n "$(missing_pkgs)" ]; }; }
+need_sudo() { on ly || on grub || { [ "$PKGS" = 1 ] && [ -n "$(missing_pkgs)$(missing_aur)" ]; }; }
 if [ "$DRY" = 0 ] && need_sudo && [ "$(id -u)" != 0 ]; then
   say "Some steps need sudo (packages / login screen / boot menu)"
   if ! sudo -n true 2>/dev/null && [ ! -t 0 ]; then
@@ -268,6 +286,7 @@ fi
 install_packages() {
   local p list=()
   for p in "${SEL[@]}"; do list+=(${PKG[$p]}); done
+  install_aur
   [ ${#list[@]} -gt 0 ] || return 0
   if ! command -v pacman >/dev/null; then
     warn "Not Arch (no pacman): install these yourself: $(printf '%s\n' "${list[@]}" | sort -u | tr '\n' ' ')"
@@ -278,11 +297,22 @@ install_packages() {
     say "Installing packages: ${missing[*]}"
     run sudo pacman -S --needed --noconfirm "${missing[@]}" || warn "some packages failed; continuing"
   fi
-  if on hyprland && ! command -v mpvpaper >/dev/null; then
-    local aur; aur="$(command -v yay || command -v paru || true)"
-    if [ -n "$aur" ]; then run "$aur" -S --needed --noconfirm mpvpaper || true
-    else info "mpvpaper (AUR) is optional: only needed for animated wallpapers."; fi
+}
+
+install_aur() {
+  command -v pacman >/dev/null || return 0
+  local p a want=() helper
+  for p in "${SEL[@]}"; do
+    for a in ${AUR[$p]:-}; do pacman -Qq "$a" >/dev/null 2>&1 || want+=("$a"); done
+  done
+  [ ${#want[@]} -gt 0 ] || return 0
+  helper="$(command -v yay || command -v paru || true)"
+  if [ -z "$helper" ]; then
+    warn "AUR packages skipped (no yay/paru): ${want[*]}"
+    return 0
   fi
+  say "Installing from the AUR: ${want[*]}"
+  run "$helper" -S --needed --noconfirm "${want[@]}" || warn "some AUR packages failed; continuing"
 }
 
 link() {   # back up whatever is at dest, then symlink it to the repo
@@ -330,6 +360,13 @@ apply_apps() {
       kwriteconfig6 --file kdenliverc --group UiSettings --key ColorScheme Oxide; } || true
     command -v gsettings >/dev/null && gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null || true
   fi
+}
+
+apply_cursor() {   # GTK + Hyprland pick it up from their configs; this applies it right now
+  [ "$DRY" = 1 ] && return 0
+  [ -d /usr/share/icons/Bibata-Modern-Classic ] || { warn "Bibata cursor not installed yet (AUR: bibata-cursor-theme-bin)"; return 0; }
+  command -v gsettings >/dev/null && gsettings set org.gnome.desktop.interface cursor-theme Bibata-Modern-Classic 2>/dev/null || true
+  [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && hyprctl setcursor Bibata-Modern-Classic 24 >/dev/null 2>&1 || true
 }
 
 apply_nvim() {   # plugins at the exact versions in lazy-lock.json
@@ -382,11 +419,11 @@ reload_running() {
 chmod +x "$DOT/local/bin/"* "$DOT"/config/waybar/scripts/*.sh 2>/dev/null || true
 
 on wallpaper && { say "Wallpaper"; apply_wallpaper; }
-for p in hyprland waybar rofi mako terminal git nvim btop apps firefox; do
+for p in hyprland waybar rofi mako terminal git nvim btop mpv apps cursor firefox; do
   on "$p" || continue
   say "$p"
   link_part "$p"
-  case "$p" in apps) apply_apps ;; nvim) apply_nvim ;; esac
+  case "$p" in apps) apply_apps ;; nvim) apply_nvim ;; cursor) apply_cursor ;; esac
 done
 on ly && apply_ly
 on grub && apply_grub
