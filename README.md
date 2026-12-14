@@ -10,7 +10,8 @@ status icons use the same ones. JetBrains Mono everywhere.
 | Window manager | Hyprland (Lua config): 1px borders, muted rust on the focused window, no glow, solid windows |
 | Bar | Waybar: flat dark islands, coloured status icons, rust underline on the active workspace |
 | Launcher / notifications | rofi, mako: solid dark panels, grey borders |
-| Terminal | Ghostty, solid background, gruvbox-material palette + fastfetch |
+| Terminal | Ghostty, solid background, gruvbox-material palette + fastfetch, bash prompt |
+| Git | diffs through `delta` (line numbers, word-level changes) in gruvbox-material |
 | Editor | Neovim (Rust / Zig / Python / C / C++): gruvbox-material on near-black, F5–F8 build/run/test/lint, debugger |
 | Lock / login / boot | hyprlock, Ly and GRUB, all drawn from the wallpaper |
 | Apps | GTK + Qt/KDE colour schemes (Dolphin, file dialogs), btop theme |
@@ -40,7 +41,7 @@ only for the parts you pick (pacman, plus `mpvpaper` from the AUR if `yay`/`paru
 | `./install.sh --no-pkgs` | configs only, no packages |
 | `./install.sh --dry-run` | show what would happen, change nothing |
 
-Parts: `hyprland waybar rofi mako terminal nvim btop apps firefox wallpaper ly grub`.
+Parts: `hyprland waybar rofi mako terminal git nvim btop apps firefox wallpaper ly grub`.
 
 - Configs are **symlinks into this repo**, so edits show up in `git status`. Whatever was in the way is
   moved to `~/.dotfiles-backup/<date>/`. Rerunning is safe: things already linked are skipped.
