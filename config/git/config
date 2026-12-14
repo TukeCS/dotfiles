@@ -1,0 +1,48 @@
+# Git look: diffs through delta, gruvbox-material colours on near-black (same as Neovim and
+# Ghostty). Read by git alongside ~/.gitconfig, so name/email/credentials stay there.
+# Falls back to plain less if delta isn't installed (pacman -S git-delta).
+
+[core]
+	pager = "command -v delta >/dev/null 2>&1 && exec delta || exec less -R"
+[interactive]
+	diffFilter = "command -v delta >/dev/null 2>&1 && exec delta --color-only || exec cat"
+[merge]
+	conflictstyle = zdiff3
+[diff]
+	colorMoved = default
+
+[delta]
+	navigate = true                 # n / N jump between files
+	line-numbers = true
+	syntax-theme = gruvbox-dark
+	true-color = always
+	# removed / added lines: dark red / green tint, the changed words a step brighter
+	minus-style = syntax "#2a1616"
+	minus-emph-style = syntax "#4a2121"
+	plus-style = syntax "#1b2316"
+	plus-emph-style = syntax "#2e3b20"
+	map-styles = bold purple => syntax "#2a2030", bold cyan => syntax "#16262a"   # moved code
+	line-numbers-minus-style = "#ea6962"
+	line-numbers-plus-style = "#a9b665"
+	line-numbers-zero-style = "#3a3a3a"
+	line-numbers-left-style = "#2e2e2e"
+	line-numbers-right-style = "#2e2e2e"
+	# file and hunk headers: grey text, rust underline (the accent)
+	file-style = bold "#d6d6d6"
+	file-decoration-style = "#b35a35" ul
+	hunk-header-style = file line-number syntax
+	hunk-header-decoration-style = "#2e2e2e" box
+	hunk-header-file-style = "#8a8a8a"
+	hunk-header-line-number-style = "#b35a35"
+	commit-style = raw
+	commit-decoration-style = "#b35a35" ol
+	blame-palette = "#0e0e0e #141414"
+	zero-style = syntax
+
+[color "status"]
+	added = green
+	changed = yellow
+	untracked = brightblack
+[color "branch"]
+	current = bold yellow
+	remote = blue

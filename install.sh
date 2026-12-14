@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dotfiles installer: "mono" theme for Hyprland + Waybar + rofi + mako + Ghostty + Neovim +
+# Dotfiles installer: "mono" theme for Hyprland + Waybar + rofi + mako + Ghostty + git + Neovim +
 # btop + GTK/Qt apps + Firefox + Ly + GRUB. Pick what to apply from a menu, or with flags.
 #
 #   ./install.sh                  menu: choose parts (installed apps are pre-selected)
@@ -29,13 +29,14 @@ warn() { printf '%s!!%s %s\n' "$B$YEL" "$R" "$*"; }
 die()  { printf '%serror:%s %s\n' "$B$RED" "$R" "$*" >&2; exit 1; }
 
 # ---------------------------------------------------------------- the parts you can pick
-PARTS=(hyprland waybar rofi mako terminal nvim btop apps firefox wallpaper ly grub)
+PARTS=(hyprland waybar rofi mako terminal git nvim btop apps firefox wallpaper ly grub)
 declare -A DESC PKG
 DESC[hyprland]="Hyprland, hyprlock, screenshot + wallpaper scripts"
 DESC[waybar]="Waybar status bar"
 DESC[rofi]="rofi app launcher"
 DESC[mako]="mako notifications"
 DESC[terminal]="Ghostty, fastfetch, bash prompt"
+DESC[git]="git diffs through delta, gruvbox-material colours"
 DESC[nvim]="Neovim: gruvbox-material, LSPs, locked plugins"
 DESC[btop]="btop system monitor theme"
 DESC[apps]="GTK + Qt/KDE app colours (Dolphin, file dialogs)"
@@ -49,6 +50,7 @@ PKG[waybar]="waybar pulsemixer bluetui networkmanager ttf-jetbrains-mono-nerd"
 PKG[rofi]="rofi breeze-icons"
 PKG[mako]="mako libnotify"
 PKG[terminal]="ghostty fastfetch less ttf-jetbrains-mono-nerd"
+PKG[git]="git git-delta"
 PKG[nvim]="neovim git ripgrep fd gcc rust-analyzer zls pyright ruff clang lldb"
 PKG[btop]="btop"
 PKG[apps]="qt5ct qt6ct qt6-wayland breeze breeze-icons dolphin"
@@ -81,6 +83,7 @@ links() {
     mako)     d="config/mako" ;;
     terminal) d="config/ghostty config/fastfetch"
               echo "home/bashrc|$HOME/.bashrc"; echo "home/bash_profile|$HOME/.bash_profile" ;;
+    git)      d="config/git" ;;
     nvim)     d="config/nvim" ;;
     btop)     d="config/btop" ;;
     apps)     d="config/gtk-3.0 config/gtk-4.0 config/qt5ct config/qt6ct"
@@ -379,7 +382,7 @@ reload_running() {
 chmod +x "$DOT/local/bin/"* "$DOT"/config/waybar/scripts/*.sh 2>/dev/null || true
 
 on wallpaper && { say "Wallpaper"; apply_wallpaper; }
-for p in hyprland waybar rofi mako terminal nvim btop apps firefox; do
+for p in hyprland waybar rofi mako terminal git nvim btop apps firefox; do
   on "$p" || continue
   say "$p"
   link_part "$p"
