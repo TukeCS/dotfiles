@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Dotfiles installer: "mono" theme for Hyprland + Waybar + rofi + mako + Ghostty + git + Neovim +
-# btop + GTK/Qt apps + Firefox + Ly + GRUB. Pick what to apply from a menu, or with flags.
+# Zed + btop + GTK/Qt apps + Firefox + Ly + GRUB. Pick what to apply from a menu, or with flags.
 #
 #   ./install.sh                  menu: choose parts (installed apps are pre-selected)
 #   ./install.sh -y               no menu: apply the pre-selected parts
@@ -29,7 +29,7 @@ warn() { printf '%s!!%s %s\n' "$B$YEL" "$R" "$*"; }
 die()  { printf '%serror:%s %s\n' "$B$RED" "$R" "$*" >&2; exit 1; }
 
 # ---------------------------------------------------------------- the parts you can pick
-PARTS=(hyprland waybar rofi mako terminal git nvim btop mpv apps cursor firefox wallpaper ly grub)
+PARTS=(hyprland waybar rofi mako terminal git nvim zed btop mpv apps cursor firefox wallpaper ly grub)
 declare -A DESC PKG AUR
 DESC[hyprland]="Hyprland, hyprlock, screenshot + wallpaper scripts"
 DESC[waybar]="Waybar status bar"
@@ -38,6 +38,7 @@ DESC[mako]="mako notifications"
 DESC[terminal]="Ghostty, fastfetch, bash prompt"
 DESC[git]="git diffs through delta, gruvbox-material colours"
 DESC[nvim]="Neovim: gruvbox-material, LSPs, locked plugins"
+DESC[zed]="Zed editor: Rust Dark theme"
 DESC[btop]="btop system monitor theme"
 DESC[mpv]="mpv on-screen controls and messages"
 DESC[cursor]="Bibata Modern Classic cursor (AUR)"
@@ -54,6 +55,7 @@ PKG[mako]="mako libnotify"
 PKG[terminal]="ghostty fastfetch less ttf-jetbrains-mono-nerd"
 PKG[git]="git git-delta"
 PKG[nvim]="neovim git ripgrep fd gcc rust-analyzer zls pyright ruff clang lldb"
+PKG[zed]="zed"
 PKG[btop]="btop"
 PKG[mpv]="mpv ttf-jetbrains-mono-nerd"
 PKG[cursor]=""
@@ -72,6 +74,7 @@ installed() {
   case "$1" in
     hyprland) command -v Hyprland >/dev/null || command -v hyprctl >/dev/null ;;
     terminal) command -v ghostty >/dev/null ;;
+    zed)      command -v zeditor >/dev/null || command -v zed >/dev/null ;;
     cursor)   [ -d /usr/share/icons/Bibata-Modern-Classic ] ;;
     apps)     command -v dolphin >/dev/null || command -v qt6ct >/dev/null || [ -d "$HOME/.config/gtk-3.0" ] ;;
     wallpaper) return 0 ;;
@@ -94,6 +97,7 @@ links() {
               echo "home/bashrc|$HOME/.bashrc"; echo "home/bash_profile|$HOME/.bash_profile" ;;
     git)      d="config/git" ;;
     nvim)     d="config/nvim" ;;
+    zed)      d="config/zed" ;;
     btop)     d="config/btop" ;;
     mpv)      d="config/mpv" ;;
     cursor)   echo "config/kcminputrc|$HOME/.config/kcminputrc"
@@ -419,7 +423,7 @@ reload_running() {
 chmod +x "$DOT/local/bin/"* "$DOT"/config/waybar/scripts/*.sh 2>/dev/null || true
 
 on wallpaper && { say "Wallpaper"; apply_wallpaper; }
-for p in hyprland waybar rofi mako terminal git nvim btop mpv apps cursor firefox; do
+for p in hyprland waybar rofi mako terminal git nvim zed btop mpv apps cursor firefox; do
   on "$p" || continue
   say "$p"
   link_part "$p"
@@ -434,5 +438,6 @@ say "Done."
 [ "$MOVED" = 1 ] && info "replaced files were saved in ${BACKUP/#$HOME/\~}"
 on terminal && info "terminal: close all Ghostty windows (pkill ghostty) so the new config loads"
 on firefox && info "firefox: restart it to load the theme"
+on zed && info "zed: pick Rust Dark with 'theme selector: toggle'"
 on hyprland && [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && info "log in to Hyprland to see it"
 exit 0
