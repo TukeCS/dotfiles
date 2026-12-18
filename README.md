@@ -13,6 +13,7 @@ status icons use the same ones. JetBrains Mono everywhere.
 | Terminal | Ghostty, solid background, gruvbox-material palette + fastfetch, bash prompt |
 | Git | diffs through `delta` (line numbers, word-level changes) in gruvbox-material |
 | Editor | Neovim (Rust / Zig / Python / C / C++): gruvbox-material on near-black, F5–F8 build/run/test/lint, debugger |
+| Zed | "Rust Dark": warm brown-black, rust-orange keywords and focus border, patina-green types |
 | Lock / login / boot | hyprlock, Ly and GRUB, all drawn from the wallpaper |
 | Apps | GTK + Qt/KDE colour schemes (Dolphin, Kdenlive, file dialogs), btop, mpv controls |
 | Cursor | Bibata Modern Classic (black, thin white edge) everywhere: Hyprland, GTK, Qt, X11 |
@@ -42,7 +43,7 @@ only for the parts you pick (pacman, plus `mpvpaper` from the AUR if `yay`/`paru
 | `./install.sh --no-pkgs` | configs only, no packages |
 | `./install.sh --dry-run` | show what would happen, change nothing |
 
-Parts: `hyprland waybar rofi mako terminal git nvim btop mpv apps cursor firefox wallpaper ly grub`.
+Parts: `hyprland waybar rofi mako terminal git nvim zed btop mpv apps cursor firefox wallpaper ly grub`.
 
 - Configs are **symlinks into this repo**, so edits show up in `git status`. Whatever was in the way is
   moved to `~/.dotfiles-backup/<date>/`. Rerunning is safe: things already linked are skipped.
