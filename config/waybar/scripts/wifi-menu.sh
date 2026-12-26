@@ -73,7 +73,7 @@ main() {
     case $(( choice - n )) in
       0) notify "Scanning…"; nmcli dev wifi rescan 2>/dev/null; sleep 2; main ;;
       1) nmcli radio wifi off && notify "Wi-Fi off" ;;
-      2) ghostty --class=tui.float -e nmtui & ;;
+      2) kitty --class=tui.float nmtui & ;;
     esac
     return
   fi

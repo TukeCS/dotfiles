@@ -2,9 +2,9 @@
   "layer": "top",
   "position": "top",
   "height": 42,
-  "margin-top": 12,
-  "margin-left": 12,
-  "margin-right": 12,
+  "margin-top": 8,
+  "margin-left": 8,
+  "margin-right": 8,
   "spacing": 0,
 
   "modules-left":   ["custom/launcher", "hyprland/workspaces", "hyprland/window"],
@@ -25,9 +25,9 @@
   ],
 
   "custom/launcher": {
-    "format": "󰣇",
+    "format": "󱄅",
     "tooltip": false,
-    "on-click": "rofi -show drun"
+    "on-click": "hyprlauncher"
   },
 
   "hyprland/workspaces": {
@@ -54,7 +54,7 @@
       "format": {
         "months":   "<span color='#f2f2f2'><b>{}</b></span>",
         "weekdays": "<span color='#6a6a6a'><b>{}</b></span>",
-        "today":    "<span color='#f2f2f2' background='#9c4a2b'><b>{}</b></span>"
+        "today":    "<span color='#f2f2f2' background='#5a5a5f'><b>{}</b></span>"
       }
     },
     "actions": {
@@ -89,34 +89,33 @@
   },
 
   "cpu": {
-    "format": "<span color='#ea6962'>󰻠</span>  {usage}%",
+    "format": "<span color='#a0a0a5'>󰻠</span>  {usage}%",
     "interval": 3,
-    "on-click": "ghostty --class=tui.float -e sh -c 'command -v btop >/dev/null && exec btop || exec top'"
+    "on-click": "kitty --class=tui.float sh -c 'command -v btop >/dev/null && exec btop || exec top'"
   },
 
   "memory": {
-    "format": "<span color='#d3869b'>󰍛</span>  {percentage}%",
+    "format": "<span color='#a0a0a5'>󰍛</span>  {percentage}%",
     "interval": 5,
     "tooltip-format": "{used:0.1f} / {total:0.1f} GiB used",
-    "on-click": "ghostty --class=tui.float -e sh -c 'command -v btop >/dev/null && exec btop || exec top'"
+    "on-click": "kitty --class=tui.float sh -c 'command -v btop >/dev/null && exec btop || exec top'"
   },
 
   "backlight": {
-    "device": "amdgpu_bl1",
-    "format": "<span color='#d8a657'>{icon}</span>  {percent}%",
+    "format": "<span color='#a0a0a5'>{icon}</span>  {percent}%",
     "format-icons": ["󰃞", "󰃟", "󰃠"],
     "on-scroll-up": "brightnessctl -e4 -n2 set 5%+",
     "on-scroll-down": "brightnessctl -e4 -n2 set 5%-"
   },
 
   "pulseaudio": {
-    "format": "<span color='#7daea3'>{icon}</span>  {volume}%",
+    "format": "<span color='#a0a0a5'>{icon}</span>  {volume}%",
     "format-muted": "󰝟  muted",
-    "format-bluetooth": "<span color='#7daea3'>󰂰</span>  {volume}%",
+    "format-bluetooth": "<span color='#a0a0a5'>󰂰</span>  {volume}%",
     "format-icons": { "headphone": "󰋋", "default": ["󰕿", "󰖀", "󰕾"] },
     "scroll-step": 5,
     "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
-    "on-click-right": "ghostty --class=tui.float -e pulsemixer"
+    "on-click-right": "hyprpwcenter"
   },
 
   "bluetooth": {
@@ -127,8 +126,7 @@
     "format-connected-battery": "󰂱 {device_alias} {device_battery_percentage}%",
     "tooltip-format-connected": "{device_enumerate}",
     "tooltip-format-enumerate-connected": "{device_alias}",
-    "on-click": "~/.config/waybar/scripts/bt-menu.sh",
-    "on-click-right": "ghostty --class=tui.float -e bluetui"
+    "on-click": "kitty --class=tui.float bluetui"
   },
 
   "network": {
@@ -138,15 +136,14 @@
     "format-icons": ["󰤟", "󰤢", "󰤥", "󰤨"],
     "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ifname} {ipaddr}\n {bandwidthDownBits}   {bandwidthUpBits}",
     "tooltip-format-ethernet": "{ifname} {ipaddr}",
-    "on-click": "~/.config/waybar/scripts/wifi-menu.sh",
-    "on-click-right": "ghostty --class=tui.float -e nmtui"
+    "on-click": "kitty --class=tui.float nmtui"
   },
 
   "battery": {
     "interval": 30,
-    "format": "<span color='#a9b665'>{icon}</span>  {capacity}%",
-    "format-charging": "<span color='#a9b665'>󰂄</span>  {capacity}%",
-    "format-plugged": "<span color='#a9b665'>󰚥</span>  {capacity}%",
+    "format": "<span color='#a0a0a5'>{icon}</span>  {capacity}%",
+    "format-charging": "<span color='#a0a0a5'>󰂄</span>  {capacity}%",
+    "format-plugged": "<span color='#a0a0a5'>󰚥</span>  {capacity}%",
     "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"],
     "tooltip-format": "{timeTo}  ·  {power:.1f} W",
     "states": { "warning": 25, "critical": 10 }

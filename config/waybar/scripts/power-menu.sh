@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-choice="$(printf '󰌾  Lock\n󰍃  Logout\n󰒲  Suspend\n󰜉  Reboot\n󰐥  Shutdown' | rofi -dmenu -no-show-icons -theme-str 'element { children: [ element-text ]; }' -p '' -l 5)"
+# Power menu in hyprlauncher; hyprshutdown closes apps properly before leaving Hyprland.
+choice="$(printf 'Lock\nLog out\nSuspend\nReboot\nShut down\n' | hyprlauncher -m)"
 case "$choice" in
-  *Lock)     hyprlock ;;
-  *Logout)   hyprctl dispatch 'hl.dsp.exit()' ;;
-  *Suspend)  systemctl suspend ;;
-  *Reboot)   systemctl reboot ;;
-  *Shutdown) systemctl poweroff ;;
+  *Lock*)        pidof hyprlock || hyprlock ;;
+  *"Log out"*)   hyprshutdown -t 'Logging out...' ;;
+  *Suspend*)     systemctl suspend ;;
+  *Reboot*)      hyprshutdown -t 'Restarting...' -p 'systemctl reboot' ;;
+  *"Shut down"*) hyprshutdown -t 'Shutting down...' -p 'systemctl poweroff' ;;
 esac

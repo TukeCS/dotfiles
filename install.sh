@@ -35,7 +35,7 @@ DESC[hyprland]="Hyprland, hyprlock, screenshot + wallpaper scripts"
 DESC[waybar]="Waybar status bar"
 DESC[rofi]="rofi app launcher"
 DESC[mako]="mako notifications"
-DESC[terminal]="Ghostty, fastfetch, bash prompt"
+DESC[terminal]="kitty, fastfetch, bash prompt"
 DESC[git]="git diffs through delta, gruvbox-material colours"
 DESC[nvim]="Neovim: gruvbox-material, LSPs, locked plugins"
 DESC[zed]="Zed editor: Rust Dark theme"
@@ -44,15 +44,15 @@ DESC[mpv]="mpv on-screen controls and messages"
 DESC[cursor]="Bibata Modern Classic cursor (AUR)"
 DESC[apps]="GTK + Qt/KDE app colours (Dolphin, file dialogs)"
 DESC[firefox]="Firefox UI theme (websites untouched)"
-DESC[wallpaper]="Rust wallpaper (only if you have none yet)"
+DESC[wallpaper]="Graphite wallpaper (only if you have none yet)"
 DESC[ly]="Ly login screen, drawn from the wallpaper (sudo)"
 DESC[grub]="GRUB boot menu, drawn from the wallpaper (sudo)"
 
-PKG[hyprland]="hyprland hyprpaper hyprlock xdg-desktop-portal-hyprland xdg-desktop-portal-gtk grim slurp wl-clipboard brightnessctl playerctl ttf-jetbrains-mono-nerd python mpv"
+PKG[hyprland]="hyprland hyprpaper hyprlock hyprlauncher xdg-desktop-portal-hyprland xdg-desktop-portal-gtk grim slurp wl-clipboard brightnessctl playerctl ttf-jetbrains-mono-nerd python mpv"
 PKG[waybar]="waybar pulsemixer bluetui networkmanager ttf-jetbrains-mono-nerd"
 PKG[rofi]="rofi breeze-icons"
 PKG[mako]="mako libnotify"
-PKG[terminal]="ghostty fastfetch less ttf-jetbrains-mono-nerd"
+PKG[terminal]="kitty fastfetch less ttf-jetbrains-mono-nerd"
 PKG[git]="git git-delta"
 PKG[nvim]="neovim git ripgrep fd gcc rust-analyzer zls pyright ruff clang lldb"
 PKG[zed]="zed"
@@ -73,7 +73,7 @@ AUR[cursor]="bibata-cursor-theme-bin"
 installed() {
   case "$1" in
     hyprland) command -v Hyprland >/dev/null || command -v hyprctl >/dev/null ;;
-    terminal) command -v ghostty >/dev/null ;;
+    terminal) command -v kitty >/dev/null ;;
     zed)      command -v zeditor >/dev/null || command -v zed >/dev/null ;;
     cursor)   [ -d /usr/share/icons/Bibata-Modern-Classic ] ;;
     apps)     command -v dolphin >/dev/null || command -v qt6ct >/dev/null || [ -d "$HOME/.config/gtk-3.0" ] ;;
@@ -88,12 +88,12 @@ installed() {
 links() {
   local d f
   case "$1" in
-    hyprland) d="config/hypr"; echo "local/bin/screenshot|$HOME/.local/bin/screenshot"
+    hyprland) d="config/hypr config/dunst"; echo "local/bin/screenshot|$HOME/.local/bin/screenshot"
               echo "local/bin/livewall|$HOME/.local/bin/livewall" ;;
     waybar)   d="config/waybar" ;;
     rofi)     d="config/rofi" ;;
     mako)     d="config/mako" ;;
-    terminal) d="config/ghostty config/fastfetch"
+    terminal) d="config/kitty config/fastfetch"
               echo "home/bashrc|$HOME/.bashrc"; echo "home/bash_profile|$HOME/.bash_profile" ;;
     git)      d="config/git" ;;
     nvim)     d="config/nvim" ;;
@@ -124,6 +124,7 @@ firefox_profile() {   # the profile Firefox actually uses
   for dir in "$HOME/.config/mozilla/firefox" "$HOME/.mozilla/firefox"; do
     [ -d "$dir" ] || continue
     [ -f "$dir/installs.ini" ] && prof="$(grep -m1 '^Default=' "$dir/installs.ini" | cut -d= -f2-)"
+    [ -n "$prof" ] || [ ! -f "$dir/profiles.ini" ] || prof="$(awk -F= '/^\[/{p=""} $1=="Path"{p=$2} $1=="Default"&&$2=="1"&&p{print p; exit}' "$dir/profiles.ini")"
     [ -n "$prof" ] || prof="$(cd "$dir" && ls -d *.default-release 2>/dev/null | head -1)"
     [ -n "$prof" ] && [ -d "$dir/$prof" ] && { echo "$dir/$prof"; return 0; }
   done
@@ -134,7 +135,7 @@ firefox_profile() {   # the profile Firefox actually uses
 status() {
   local p="$1" total=0 ok=0 src dest
   case "$p" in
-    wallpaper) [ -f "$WALL" ] && { cmp -s "$WALL" "$DOT/wallpapers/rust.png" && echo applied || echo "own wallpaper"; } || echo no; return ;;
+    wallpaper) [ -f "$WALL" ] && { cmp -s "$WALL" "$DOT/wallpapers/graphite.png" && echo applied || echo "own wallpaper"; } || echo no; return ;;
     ly)   if ! cmp -s /etc/ly/config.ini "$DOT/system/ly/config.ini" 2>/dev/null; then echo no
           elif cmp -s /etc/ly/startup.sh "$DOT/system/ly/startup.sh"; then echo applied
           else echo outdated; fi; return ;;
@@ -341,12 +342,12 @@ link_part() {
 
 apply_wallpaper() {
   if [ -f "$WALL" ]; then
-    cmp -s "$WALL" "$DOT/wallpapers/rust.png" && return 0
-    info "keeping your own wallpaper (${WALL/#$HOME/\~}); the repo one is in wallpapers/rust.png"
+    cmp -s "$WALL" "$DOT/wallpapers/graphite.png" && return 0
+    info "keeping your own wallpaper (${WALL/#$HOME/\~}); the repo one is in wallpapers/graphite.png"
     return 0
   fi
   run mkdir -p "$WALLDIR"
-  run cp "$DOT/wallpapers/rust.png" "$WALL"
+  run cp "$DOT/wallpapers/graphite.png" "$WALL"
   info "wallpaper -> ${WALL/#$HOME/\~}"
 }
 
@@ -368,7 +369,7 @@ apply_apps() {
 
 apply_cursor() {   # GTK + Hyprland pick it up from their configs; this applies it right now
   [ "$DRY" = 1 ] && return 0
-  [ -d /usr/share/icons/Bibata-Modern-Classic ] || { warn "Bibata cursor not installed yet (AUR: bibata-cursor-theme-bin)"; return 0; }
+  [ -d /usr/share/icons/Bibata-Modern-Classic ] || [ -d /run/current-system/sw/share/icons/Bibata-Modern-Classic ] || { warn "Bibata cursor not installed yet (AUR: bibata-cursor-theme-bin)"; return 0; }
   command -v gsettings >/dev/null && gsettings set org.gnome.desktop.interface cursor-theme Bibata-Modern-Classic 2>/dev/null || true
   [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && hyprctl setcursor Bibata-Modern-Classic 24 >/dev/null 2>&1 || true
 }
@@ -436,7 +437,7 @@ reload_running
 echo
 say "Done."
 [ "$MOVED" = 1 ] && info "replaced files were saved in ${BACKUP/#$HOME/\~}"
-on terminal && info "terminal: close all Ghostty windows (pkill ghostty) so the new config loads"
+on terminal && info "terminal: open a new kitty window to see the new config"
 on firefox && info "firefox: restart it to load the theme"
 on zed && info "zed: pick Rust Dark with 'theme selector: toggle'"
 on hyprland && [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && info "log in to Hyprland to see it"

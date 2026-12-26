@@ -1,5 +1,5 @@
 /* ---- Theme matching Hyprland / waybar / rofi / mako / ghostty / neovim ----
-   "mono": near-black #0e0e0e, grey text #d6d6d6, one muted rust accent #b35a35 (the wallpaper's
+   "mono": near-black #0e0e0e, grey text #d6d6d6, one muted rust accent #c8c8cc (the wallpaper's
    logo colour), no glow, 3-4px corners, monospace. Fields have a dim outline that turns rust on
    focus, popups get a quiet grey border, the active tab is underlined in rust like the active
    Waybar workspace. */
@@ -11,7 +11,7 @@
   --mono-border: #262626;
   --mono-fg: #d6d6d6;
   --mono-muted: #8a8a8a;
-  --mono-accent: #b35a35;
+  --mono-accent: #c8c8cc;
   --mono-accent-dim: #2a2a2a;
   --mono-outline: #333333;
   --mono-red: #ea6962;

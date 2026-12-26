@@ -9,7 +9,7 @@ alias ls='ls --color=auto'
 alias grep='grep --color=auto'
 # prompt: user (rust, bold) @host (dim) dir (light grey) ›   the › is grey, red after a failed command.
 # The rust is a true colour (the wallpaper's); the rest are terminal colour numbers from the Ghostty palette.
-PS1='\[\e[1;38;2;179;90;53m\]\u\[\e[0;90m\]@\h \[\e[0;37m\]\w\[\e[0m\] \[\e[$(( $? ? 31 : 90 ))m\]›\[\e[0m\] '
+PS1='\[\e[1;38;2;200;200;204m\]\u\[\e[0;90m\]@\h \[\e[0;37m\]\w\[\e[0m\] \[\e[$(( $? ? 31 : 90 ))m\]›\[\e[0m\] '
 
 # man pages in colour (headings yellow, highlighted words blue: gruvbox-material via the Ghostty palette)
 export MANPAGER="less -R --use-color -Dd+y -Du+b"
@@ -20,35 +20,11 @@ fastfetch() {
     if [ $# -gt 0 ]; then command fastfetch "$@"; return; fi
     local cols; cols=$(_ff_cols)
     local d=~/.config/fastfetch
-    if   (( cols >= 82 )); then command fastfetch
+    if   (( cols >= 96 )); then command fastfetch
     elif (( cols >= 62 )); then command fastfetch -c "$d/config-small.jsonc"
     else                        command fastfetch -c "$d/config-small.jsonc" --logo none
     fi
 }
-
-# show fastfetch when a new interactive terminal opens
-if [[ -z "$FASTFETCH_SHOWN" ]]; then
-    export FASTFETCH_SHOWN=1
-    # Hyprland tiles a new window just after it opens; wait for the size to settle
-    # so the logo isn't drawn at the wrong width and then wrapped.
-    _ff_last=
-    for _ in {1..12}; do
-        _ff_now=$(stty size 2>/dev/null)
-        [[ $_ff_now == "$_ff_last" ]] && break
-        _ff_last=$_ff_now; sleep 0.05
-    done
-    fastfetch
-    # If the window is resized before you run anything (e.g. another window opens
-    # next to it), redraw instead of leaving a wrapped, broken logo.
-    _ff_redraw() {
-        printf '\e[H\e[2J\e[3J'; fastfetch
-        local p=${PS1@P}; p=${p//$'\001'/}; p=${p//$'\002'/}; printf '%s' "$p"
-    }
-    trap _ff_redraw WINCH
-    _ff_n=0
-    _ff_stop() { (( _ff_n++ )) && { trap - WINCH; PROMPT_COMMAND=${PROMPT_COMMAND/_ff_stop;/}; }; }
-    PROMPT_COMMAND="_ff_stop;${PROMPT_COMMAND}"
-fi
 
 # Hermes Agent command
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac

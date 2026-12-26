@@ -29,13 +29,13 @@
 	line-numbers-right-style = "#2e2e2e"
 	# file and hunk headers: grey text, rust underline (the accent)
 	file-style = bold "#d6d6d6"
-	file-decoration-style = "#b35a35" ul
+	file-decoration-style = "#c8c8cc" ul
 	hunk-header-style = file line-number syntax
 	hunk-header-decoration-style = "#2e2e2e" box
 	hunk-header-file-style = "#8a8a8a"
-	hunk-header-line-number-style = "#b35a35"
+	hunk-header-line-number-style = "#c8c8cc"
 	commit-style = raw
-	commit-decoration-style = "#b35a35" ol
+	commit-decoration-style = "#c8c8cc" ol
 	blame-palette = "#0e0e0e #141414"
 	zero-style = syntax
 

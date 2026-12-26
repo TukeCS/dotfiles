@@ -32,6 +32,16 @@ A menu lets you pick what to apply. Parts whose app is installed are pre-selecte
 pre-selected if you already use this theme, since it touches the boot menu. Packages are installed
 only for the parts you pick (pacman, plus `mpvpaper` from the AUR if `yay`/`paru` is present).
 
+### NixOS
+
+```sh
+~/dotfiles/nixos/setup.sh
+```
+
+Installs `nixos/desktop.nix` into `/etc/nixos`, rebuilds, then links the configs. This branch uses neutral greys
+instead of the rust accent and kitty (dark blurred glass, no titlebar) and the programs Hyprland recommends (hyprlauncher, hyprpaper, hypridle, hyprpolkitagent, hyprshutdown, dunst) in place of rofi, mako and mpvpaper. Wallpapers: `graphite` (default),
+`dusk`, `mist`; switch with `livewall set ~/dotfiles/wallpapers/dusk.png`.
+
 | Command | Does |
 |---|---|
 | `./install.sh` | menu |
@@ -63,10 +73,11 @@ Parts: `hyprland waybar rofi mako terminal git nvim zed btop mpv apps cursor fir
 
 | Key | Action |
 |---|---|
-| `Super + R` | app launcher (rofi) |
+| `Super + R` | app launcher (hyprlauncher) |
 | `Super + L` | lock screen |
 | `Print` | screenshot of the whole screen |
 | `Super + Print` | screenshot of a selected area |
+| `Super + Shift + Print` | screenshot of the active window |
 
 Screenshots are saved to `~/Pictures/Screenshots/Screenshot_YYYY-MM-DD_HH-MM-SS.png` and copied to the clipboard.
 

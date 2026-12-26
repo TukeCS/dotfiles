@@ -162,8 +162,8 @@ inactiveForeground=138,138,138
 
 [General]
 ColorScheme=Oxide
-TerminalApplication=ghostty
-TerminalService=com.mitchellh.ghostty.desktop
+TerminalApplication=kitty
+TerminalService=kitty.desktop
 fixed=JetBrainsMono Nerd Font,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 
 [Icons]

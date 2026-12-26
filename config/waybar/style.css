@@ -1,6 +1,4 @@
-/* "mono": three flat dark islands, near-square, monospace. Greys, with muted colour on the
-   status icons; one rust accent (#b35a35, the wallpaper's logo colour) marks the active workspace. Red is only for
-   real alerts (low battery, urgent workspace). */
+/* Three frosted, rounded islands in neutral greys. Red / yellow only for real alerts. */
 * {
   font-family: "JetBrainsMono Nerd Font";
   font-size: 13px;
@@ -14,9 +12,9 @@ window#waybar { background: transparent; color: #d6d6d6; }
 
 /* the islands: nearly solid so text is crisp over any wallpaper */
 .modules-left, .modules-center, .modules-right {
-  background: rgba(12, 12, 12, 0.92);
-  border: 1px solid #242424;
-  border-radius: 4px;
+  background: rgba(28, 28, 30, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
   padding: 0 6px;
   margin: 0 0 8px 0;
 }
@@ -37,7 +35,7 @@ tooltip label { color: #d6d6d6; }
 
 #workspaces { margin: 0 2px; }
 #workspaces button {
-  color: #6a6a6a;
+  color: #a0a0a5;
   background: transparent;
   padding: 0 7px;
   margin: 6px 1px;
@@ -47,9 +45,9 @@ tooltip label { color: #d6d6d6; }
   transition: all 0.15s ease;
 }
 #workspaces button:hover  { color: #d6d6d6; background: #1c1c1c; }
-#workspaces button.active { color: #f2f2f2; font-weight: 800; border-bottom-color: #b35a35; }
+#workspaces button.active { color: #f2f2f2; font-weight: 800; border-bottom-color: #c8c8cc; }
 #workspaces button.urgent { color: #d0675f; border-bottom-color: #d0675f; }
-#workspaces button.empty  { color: #3e3e3e; }
+#workspaces button.empty  { color: #77777c; }
 
 #window { color: #8a8a8a; padding: 0 10px; }
 
@@ -64,21 +62,12 @@ tooltip label { color: #d6d6d6; }
   background: transparent;
 }
 
-/* status icons: gruvbox-material hues (same as Neovim), numbers stay grey */
-#idle_inhibitor             { color: #5e5e5e; }
-#idle_inhibitor.activated   { color: #d8a657; }
-
-#custom-gpu                 { color: #e78a4e; }
-#custom-gpu.integrated      { color: #a9b665; }
-#custom-gpu.pending         { color: #b35a35; font-weight: 700; }
-
-#custom-fan                 { color: #89b482; }
-#custom-fan.quiet           { color: #a9b665; }
-#custom-fan.performance     { color: #ea6962; }
-
-#bluetooth                  { color: #928374; }
-#bluetooth.connected        { color: #7daea3; }
-#network                    { color: #89b482; }
+/* status icons: neutral, so they suit any wallpaper; colour only when something needs attention */
+#idle_inhibitor           { color: #6a6a6e; }
+#idle_inhibitor.activated { color: #f2f2f2; }
+#custom-gpu, #custom-fan, #bluetooth, #network { color: #a0a0a5; }
+#custom-gpu.pending       { color: #ffd60a; font-weight: 700; }
+#bluetooth.connected      { color: #f2f2f2; }
 
 #pulseaudio.muted, #bluetooth.off, #bluetooth.disabled,
 #network.disconnected       { color: #4a4a4a; }

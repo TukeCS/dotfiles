@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Waybar module + rofi menu for supergfxctl. Hidden until supergfxctl is installed.
+# Waybar module + hyprlauncher menu for supergfxctl. Hidden until supergfxctl is installed.
 #   gpu-mode.sh        -> JSON for waybar
-#   gpu-mode.sh menu   -> pick a mode in rofi
+#   gpu-mode.sh menu   -> pick a mode
 command -v supergfxctl >/dev/null || exit 0
 
 short() {
@@ -47,12 +47,11 @@ if [ "$1" = "menu" ]; then
     [ "$m" = "$pend" ] && tag="  ⟳ after reboot"
     labels+="$(short "$m")  ·  $(describe "$m")$tag"$'\n'
   done
-  msg="Now: $(short "$cur")"
-  [ -n "$pend" ] && msg+="   →   $(short "$pend") after reboot (pick $(short "$cur") to cancel)"
-  idx=$(printf '%s' "$labels" | rofi -dmenu -i -no-show-icons -format i -p 'gpu' -mesg "$msg" \
-        -theme-str 'element { children: [ element-text ]; } listview { lines: 3; } window { width: 640px; } mainbox { children: [ inputbar, message, listview ]; } textbox { text-color: #f29a38; padding: 0 4px; }') || exit 0
-  [ -z "$idx" ] && exit 0
-  new=${modes[$idx]}
+  pick=$(printf '%s' "$labels" | hyprlauncher -m) || exit 0
+  [ -z "$pick" ] && exit 0
+  new=""
+  for m in "${modes[@]}"; do case "$pick" in "$(short "$m")  ·"*) new="$m" ;; esac; done
+  [ -z "$new" ] && exit 0
   # Nothing to do if it's already the mode we're in with nothing pending, or already pending
   if { [ "$new" = "$cur" ] && [ -z "$pend" ]; } || [ "$new" = "$pend" ]; then exit 0; fi
   if out=$(supergfxctl -m "$new" 2>&1); then

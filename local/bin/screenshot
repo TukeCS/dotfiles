@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # screenshot full   -> whole screen
 # screenshot region -> drag to select an area
+# screenshot window -> the active window
 dir="$HOME/Pictures/Screenshots"
 mkdir -p "$dir"
 file="$dir/Screenshot_$(date +%Y-%m-%d_%H-%M-%S).png"
@@ -8,6 +9,11 @@ file="$dir/Screenshot_$(date +%Y-%m-%d_%H-%M-%S).png"
 case "$1" in
   region)
     geom="$(slurp -d)" || exit 0          # Esc cancels
+    grim -g "$geom" "$file" ;;
+  window)
+    geom="$(hyprctl activewindow -j | python3 -c '
+import json, sys; w = json.load(sys.stdin)
+print("{},{} {}x{}".format(*w["at"], *w["size"]))' 2>/dev/null)" || exit 0   # no window focused
     grim -g "$geom" "$file" ;;
   *)
     grim "$file" ;;

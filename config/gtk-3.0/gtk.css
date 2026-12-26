@@ -1,6 +1,6 @@
 /* "glow terminal": warm charcoal surfaces, gold accent with dark text on it (matches the rest of the desktop) */
-@define-color accent_color #b35a35;
-@define-color accent_bg_color #b35a35;
+@define-color accent_color #c8c8cc;
+@define-color accent_bg_color #c8c8cc;
 @define-color accent_fg_color #0e0e0e;
 @define-color window_bg_color #161616;
 @define-color window_fg_color #d6d6d6;
@@ -17,7 +17,7 @@
 @define-color popover_fg_color #d6d6d6;
 @define-color dialog_bg_color #161616;
 @define-color dialog_fg_color #d6d6d6;
-@define-color theme_selected_bg_color #b35a35;
+@define-color theme_selected_bg_color #c8c8cc;
 @define-color theme_selected_fg_color #0e0e0e;
 @define-color theme_bg_color #161616;
 @define-color theme_base_color #0e0e0e;

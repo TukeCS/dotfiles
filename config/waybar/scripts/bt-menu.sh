@@ -63,7 +63,7 @@ main() {
       0) notify "Scanning for 10 seconds…" "Put your device in pairing mode"
          BT_TIMEOUT=12 bluetoothctl --timeout 10 scan on >/dev/null 2>&1; main ;;
       1) bt power off >/dev/null && notify "Bluetooth off" ;;
-      2) ghostty --class=tui.float -e bluetui & ;;
+      2) kitty --class=tui.float bluetui & ;;
     esac
     return
   fi

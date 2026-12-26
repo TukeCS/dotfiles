@@ -41,9 +41,9 @@ hl.config({
 ---------------------
 
 -- Set programs that you use
-local terminal    = "ghostty +new-window"  -- asks the resident Ghostty for a window (no cold start)
+local terminal    = "kitty --single-instance"  -- one process serves every window, so new ones open fast
 local fileManager = "dolphin"
-local menu = "rofi -show drun"
+local menu = "hyprlauncher"
 
 
 -------------------
@@ -56,8 +56,12 @@ local menu = "rofi -show drun"
 -- Or execute your favorite apps at launch like this:
 --
 hl.on("hyprland.start", function () 
-   hl.exec_cmd("waybar & mako & ~/.local/bin/livewall")  -- animated wallpaper (mpvpaper), falls back to hyprpaper
-   hl.exec_cmd("ghostty --initial-window=false")  -- preload Ghostty in the background
+   hl.exec_cmd("systemctl --user start hyprpolkitagent")  -- password popups for apps
+   hl.exec_cmd("hyprpaper")
+   hl.exec_cmd("waybar")
+   hl.exec_cmd("dunst")     -- notifications
+   hl.exec_cmd("hypridle")  -- auto-lock, see hypridle.conf
+   hl.exec_cmd("hyprlauncher -d")  -- keep the launcher ready in the background
 end)
 
 
@@ -73,7 +77,7 @@ hl.env("XCURSOR_THEME", "Bibata-Modern-Classic")   -- black with a thin white ed
 hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Classic")
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
-hl.env("XDG_MENU_PREFIX", "arch-")  -- makes Dolphin's "Open With" menu work outside KDE
+-- hl.env("XDG_MENU_PREFIX", "arch-")  -- Arch only; NixOS uses /etc/xdg/menus/applications.menu  -- makes Dolphin's "Open With" menu work outside KDE
 
 
 -----------------------
@@ -103,16 +107,16 @@ hl.env("XDG_MENU_PREFIX", "arch-")  -- makes Dolphin's "Open With" menu work out
 hl.config({
     general = {
         -- "mono": near-square windows, flat thin borders, no glow
-        gaps_in  = 6,
+        gaps_in  = 4,
         -- 12 everywhere: screen edges, between windows (2 x gaps_in), and under Waybar.
         -- Top is 4 because Waybar already reserves 8 under its islands for their shadow.
-        gaps_out = { top = 4, right = 12, bottom = 12, left = 12 },
+        gaps_out = { top = 2, right = 8, bottom = 8, left = 8 },
 
         border_size = 1,
 
-        -- focused window: thin muted rust (the wallpaper logo colour); others: dark grey
+        -- focused window: thin grey; others: dark grey
         col = {
-            active_border   = "rgba(9c4a2bff)",
+            active_border   = "rgba(5a5a5fff)",
             inactive_border = "rgba(2a2a2aff)",
         },
 
@@ -126,7 +130,7 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 4,      -- just softened, still square and techy
+        rounding       = 10,
         rounding_power = 2,
 
         -- windows are always solid: code and terminals never show the wallpaper through
@@ -136,17 +140,17 @@ hl.config({
         -- no glow: a small, neutral drop shadow only to separate floating windows
         shadow = {
             enabled        = true,
-            range          = 8,
-            render_power   = 4,
-            offset         = {0, 2},
+            range          = 24,
+            render_power   = 3,
+            offset         = {0, 6},
             color          = "rgba(00000066)",
             color_inactive = "rgba(00000033)",
         },
 
         blur = {
             enabled   = true,
-            size      = 5,   -- light frost: the wallpaper still reads through
-            passes    = 2,
+            size      = 8,   -- frosted glass
+            passes    = 3,
             vibrancy  = 0.25,
             noise     = 0.015,
             brightness = 1.0,
@@ -160,7 +164,7 @@ hl.config({
     -- grouped (tabbed) windows: same colours, square tabs with the bar font
     group = {
         col = {
-            border_active          = "rgba(9c4a2bff)",
+            border_active          = "rgba(5a5a5fff)",
             border_inactive        = "rgba(2a2a2aff)",
             border_locked_active   = "rgba(d6d6d6ff)",
             border_locked_inactive = "rgba(2a2a2aff)",
@@ -172,10 +176,10 @@ hl.config({
             rounding       = 2,
             gradients      = false,
             gaps_out       = 3,
-            text_color          = "rgba(f2f2f2ff)",   -- on the rust active tab
+            text_color          = "rgba(f2f2f2ff)",   -- on the active tab
             text_color_inactive = "rgba(8a8a8aff)",   -- on the dark inactive tabs
             col = {
-                active          = "rgba(9c4a2bff)",
+                active          = "rgba(5a5a5fff)",
                 inactive        = "rgba(161616ff)",
                 locked_active   = "rgba(f2f2f2ff)",
                 locked_inactive = "rgba(161616ff)",
@@ -335,6 +339,7 @@ hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))
 -- Screenshots -> ~/Pictures/Screenshots/Screenshot_YYYY-MM-DD_HH-MM-SS.png (+ clipboard)
 hl.bind("Print",                hl.dsp.exec_cmd("~/.local/bin/screenshot full"))    -- whole screen
 hl.bind(mainMod .. " + Print",  hl.dsp.exec_cmd("~/.local/bin/screenshot region"))  -- drag to select area
+hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd("~/.local/bin/screenshot window"))  -- active window
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
@@ -440,7 +445,7 @@ hl.window_rule({
     float = true,
 })
 
--- Floating popup for terminal tools launched from Waybar (bluetui, pulsemixer)
+-- Floating popup for terminal tools launched from Waybar (bluetui, nmtui, btop)
 hl.window_rule({
     name  = "float-tui-popups",
     match = { class = "tui.float" },
@@ -449,10 +454,10 @@ hl.window_rule({
     center = true,
 })
 
--- Blur behind the translucent layers: rofi, waybar, mako notifications
+-- Blur behind the translucent layers: launcher, waybar, notifications
 hl.layer_rule({
-    name         = "blur-rofi",
-    match        = { namespace = "^rofi$" },
+    name         = "blur-launcher",
+    match        = { namespace = "^hyprlauncher$" },
     blur         = true,
     ignore_alpha = 0,
 })

@@ -2,7 +2,7 @@ configuration {
   modi: "drun,run";
   show-icons: true;
   icon-theme: "breeze-dark";
-  terminal: "ghostty";
+  terminal: "kitty";
   drun-display-format: "{name}";
   display-drun: "run:";
   display-run: "run";
@@ -15,7 +15,7 @@ configuration {
   fg:     #d6d6d6;
   dim:    #8a8a8a;
   faint:  #4a4a4a;
-  rust:   #b35a35;
+  accent: #c8c8cc;
   red:    #d0675f;
   dark:   #0c0c0c;
   background-color: transparent;
@@ -25,17 +25,17 @@ configuration {
 
 window {
   width: 560px;
-  background-color: #0c0c0cf5;
+  background-color: #1c1c1ed9;
   border: 1px;
   border-color: #2a2a2a;
-  border-radius: 6px;
+  border-radius: 14px;
 }
 
 mainbox  { padding: 16px; spacing: 14px; children: [ inputbar, message, listview ]; }
 
 inputbar { children: [ prompt, entry ]; spacing: 10px; padding: 10px 16px;
-           background-color: #161616; border-radius: 3px; }
-prompt   { text-color: @rust; }
+           background-color: #ffffff14; border-radius: 8px; }
+prompt   { text-color: @accent; }
 entry    { placeholder: "_"; placeholder-color: @faint; cursor: text; cursor-color: @fg; }
 
 message  { border: 0; padding: 0 4px; }
@@ -45,7 +45,7 @@ mode-switcher, button { border: 0; text-color: @dim; }
 listview { lines: 8; fixed-height: false; scrollbar: false; spacing: 2px; border: 0; }
 
 element  { padding: 8px 12px; spacing: 12px; children: [ element-icon, element-text ];
-           border-radius: 3px; }
+           border-radius: 8px; }
 element-icon { size: 24px; vertical-align: 0.5; }
 element-text { vertical-align: 0.5; text-color: inherit; }
 element-text, element-icon { background-color: transparent; }
