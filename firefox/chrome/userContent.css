@@ -2,32 +2,32 @@
 
 /* blank tabs: black instead of white flash */
 @-moz-document url("about:blank") {
-  html, body { background-color: #0e0e0e !important; }
+  html, body { background-color: #0b0d10 !important; }
 }
 
 /* new tab / home / settings / about:* pages */
 @-moz-document url-prefix("about:"), url-prefix("chrome:"), url-prefix("moz-extension:") {
   :root {
-    --mono-bg: #0e0e0e;
-    --mono-bg-2: #161616;
-    --mono-bg-3: #1e1e1e;
-    --mono-border: #262626;
-    --mono-fg: #d6d6d6;
-    --mono-muted: #8a8a8a;
+    --mono-bg: #0b0d10;
+    --mono-bg-2: #121417;
+    --mono-bg-3: #1c1e22;
+    --mono-border: #26282d;
+    --mono-fg: #dcdce0;
+    --mono-muted: #8a8a8e;
     --mono-accent: #c8c8cc;
-    --mono-accent-dim: #2a2a2a;
-    --mono-outline: #333333;
-    --mono-sky: #7daea3;
-    --mono-lupine: #d3869b;
-    --mono-red: #ea6962;
-    --mono-amber: #d8a657;
+    --mono-accent-dim: #2a2a2e;
+    --mono-outline: #3a3a3e;
+    --mono-sky: #6cb0f5;
+    --mono-lupine: #c79bf0;
+    --mono-red: #ff6961;
+    --mono-amber: #e8c477;
 
     --newtab-background-color: var(--mono-bg) !important;
     --newtab-background-color-secondary: var(--mono-bg-2) !important;
     --newtab-text-primary-color: var(--mono-fg) !important;
     --newtab-text-secondary-color: var(--mono-muted) !important;
     --newtab-element-hover-color: var(--mono-bg-3) !important;
-    --newtab-element-active-color: #262626 !important;
+    --newtab-element-active-color: #26282d !important;
     --newtab-border-color: var(--mono-border) !important;
     --newtab-primary-action-background: var(--mono-accent) !important;
     --newtab-wordmark-color: var(--mono-fg) !important;
@@ -44,11 +44,11 @@
     --in-content-item-hover: var(--mono-bg-3) !important;
     --in-content-item-selected: var(--mono-accent-dim) !important;
     --in-content-primary-button-background: var(--mono-accent) !important;
-    --in-content-primary-button-background-hover: #c4683f !important;
-    --in-content-primary-button-text-color: #0e0e0e !important;
+    --in-content-primary-button-background-hover: #f2f2f2 !important;
+    --in-content-primary-button-text-color: #0b0d10 !important;
     --in-content-focus-outline-color: var(--mono-accent) !important;
     --in-content-link-color: var(--mono-sky) !important;
-    --in-content-link-color-hover: #95c1b7 !important;
+    --in-content-link-color-hover: #92c6fa !important;
     --in-content-link-color-visited: var(--mono-lupine) !important;
     --text-color-error: var(--mono-red) !important;
     --icon-color-critical: var(--mono-red) !important;
@@ -62,10 +62,10 @@
     --border-color: var(--mono-border) !important;
     --border-color-card: var(--mono-border) !important;
     --color-accent-primary: var(--mono-accent) !important;
-    --color-accent-primary-hover: #c4683f !important;
-    --button-text-color-primary: #0e0e0e !important;
+    --color-accent-primary-hover: #f2f2f2 !important;
+    --button-text-color-primary: #0b0d10 !important;
     --link-color: var(--mono-sky) !important;
-    --link-color-hover: #95c1b7 !important;
+    --link-color-hover: #92c6fa !important;
     --link-color-active: var(--mono-lupine) !important;
     --border-color-interactive: var(--mono-outline) !important;
     --focus-outline-color: var(--mono-accent) !important;

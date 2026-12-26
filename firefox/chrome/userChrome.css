@@ -1,22 +1,22 @@
 /* ---- Theme matching Hyprland / waybar / rofi / mako / ghostty / neovim ----
-   "mono": near-black #0e0e0e, grey text #d6d6d6, one muted rust accent #c8c8cc (the wallpaper's
-   logo colour), no glow, 3-4px corners, monospace. Fields have a dim outline that turns rust on
-   focus, popups get a quiet grey border, the active tab is underlined in rust like the active
+   "mono": near-black #0b0d10, grey text #dcdce0, one light grey accent #c8c8cc (the wallpaper's
+   logo colour), no glow, 3-4px corners, monospace. Fields have a dim outline that turns light grey on
+   focus, popups get a quiet grey border, the active tab is underlined in light grey like the active
    Waybar workspace. */
 
 :root {
-  --mono-bg: #0e0e0e;
-  --mono-bg-2: #161616;
-  --mono-bg-3: #1e1e1e;
-  --mono-border: #262626;
-  --mono-fg: #d6d6d6;
-  --mono-muted: #8a8a8a;
+  --mono-bg: #0b0d10;
+  --mono-bg-2: #121417;
+  --mono-bg-3: #1c1e22;
+  --mono-border: #26282d;
+  --mono-fg: #dcdce0;
+  --mono-muted: #8a8a8e;
   --mono-accent: #c8c8cc;
-  --mono-accent-dim: #2a2a2a;
-  --mono-outline: #333333;
-  --mono-red: #ea6962;
-  --mono-amber: #d8a657;
-  --mono-sky: #7daea3;
+  --mono-accent-dim: #2a2a2e;
+  --mono-outline: #3a3a3e;
+  --mono-red: #ff6961;
+  --mono-amber: #e8c477;
+  --mono-sky: #6cb0f5;
 
   --lwt-accent-color: var(--mono-bg) !important;
   --lwt-inactive-accent-color: var(--mono-bg) !important;
@@ -33,7 +33,7 @@
   --toolbar-field-border-color: var(--mono-outline) !important;
   --toolbar-field-focus-border-color: var(--mono-accent) !important;
   --toolbarbutton-hover-background: var(--mono-bg-3) !important;
-  --toolbarbutton-active-background: #262626 !important;
+  --toolbarbutton-active-background: #26282d !important;
   --toolbarbutton-border-radius: 4px !important;
   --tab-border-radius: 4px !important;
   --tab-selected-bgcolor: var(--mono-bg-3) !important;
@@ -53,7 +53,7 @@
   --arrowpanel-border-radius: 4px !important;
   --panel-separator-color: var(--mono-border) !important;
   --panel-item-hover-bgcolor: var(--mono-bg-3) !important;
-  --panel-item-active-bgcolor: #262626 !important;
+  --panel-item-active-bgcolor: #26282d !important;
   --menu-background-color: var(--mono-bg) !important;
   --menu-color: var(--mono-fg) !important;
   --menu-border-color: var(--mono-outline) !important;
@@ -63,7 +63,7 @@
   --sidebar-border-color: var(--mono-border) !important;
   --focus-outline-color: var(--mono-accent) !important;
   --button-primary-bgcolor: var(--mono-accent) !important;
-  --button-primary-color: #0e0e0e !important;
+  --button-primary-color: #0b0d10 !important;
   --border-radius-small: 4px !important;
   --border-radius-medium: 4px !important;
   --border-radius-large: 4px !important;
@@ -92,7 +92,7 @@
 #navigator-toolbox { border-bottom: 1px solid var(--mono-border) !important; }
 #nav-bar { border-top: none !important; }
 
-/* tabs: square, selected tab underlined in rust (like the active workspace in waybar) */
+/* tabs: square, selected tab underlined in light grey (like the active workspace in waybar) */
 .tab-background {
   border-radius: 3px !important;
   margin-block: 0 !important;
@@ -104,7 +104,7 @@
 .tabbrowser-tab[selected] { color: #f2f2f2 !important; }
 .tabbrowser-tab[selected] .tab-background {
   background: var(--mono-bg-3) !important;
-  box-shadow: inset 0 -2px 0 var(--mono-accent) !important; /* rust underline */
+  box-shadow: inset 0 -2px 0 var(--mono-accent) !important; /* accent underline */
 }
 .tabbrowser-tab[selected] .tab-close-button { color: #f2f2f2 !important; }
 .tabbrowser-tab[attention] .tab-background { box-shadow: inset 0 -2px 0 var(--mono-amber) !important; }

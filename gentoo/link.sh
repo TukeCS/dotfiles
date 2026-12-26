@@ -30,6 +30,9 @@ for f in fan-profile gpu-mode bt-menu; do link "$dot/config/waybar/scripts/$f.sh
 link "$dot/config/waybar/style.css"  .config/waybar/style.css
 link "$dot/config/kitty/kitty.conf"  .config/kitty/kitty.conf
 link "$dot/config/dunst/dunstrc"      .config/dunst/dunstrc
+link "$dot/config/fastfetch/config.jsonc" .config/fastfetch/config.jsonc
+for f in settings.json themes/mono.json; do link "$dot/config/zed/$f" ".config/zed/$f"; done
+link "$dot/config/imv/config"       .config/imv/config
 for f in mpv.conf script-opts/osc.conf; do link "$dot/config/mpv/$f" ".config/mpv/$f"; done
 for v in 3.0 4.0; do for f in gtk.css settings.ini; do link "$dot/config/gtk-$v/$f" ".config/gtk-$v/$f"; done; done   # Thunar
 link "$dot/local/bin/screenshot"     .local/bin/screenshot

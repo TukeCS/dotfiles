@@ -1,0 +1,10 @@
+// Only the look is set here; everything else is Zed's default.
+{
+  "theme": "Mono Dark",
+  "ui_font_family": "JetBrainsMono Nerd Font",
+  "ui_font_size": 15,
+  "buffer_font_family": "JetBrainsMono Nerd Font",
+  "buffer_font_size": 15,
+  "buffer_font_features": { "calt": false },
+  "terminal": { "font_family": "JetBrainsMono Nerd Font" }
+}
