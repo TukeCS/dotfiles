@@ -4,3 +4,6 @@ dev-cpp/sdbus-c++ ~amd64
 app-misc/brightnessctl ~amd64
 media-fonts/nerdfonts ~amd64
 x11-themes/bibata-xcursors ~amd64
+sys-fs/udiskie ~amd64
+sys-power/asusctl ~amd64
+sys-power/supergfxctl ~amd64

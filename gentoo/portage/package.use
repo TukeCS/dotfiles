@@ -13,3 +13,12 @@ app-misc/brightnessctl systemd
 net-misc/networkmanager -modemmanager -ppp
 # no LLVM: AMD cards use the ACO compiler; vulkan is for games and wgpu
 media-libs/mesa -llvm vulkan
+# make.conf turns bluetooth on, which would require modemmanager here
+net-misc/networkmanager -bluetooth
+dev-lang/rust-bin clippy rustfmt rust-analyzer rust-src
+x11-misc/dunst wayland -X -xdg
+sys-fs/udiskie libnotify
+# the panel plugin would pull in the Xfce panel and gvfs
+xfce-base/thunar -trash-panel-plugin
+sys-power/asusctl -gui -X
+media-gfx/imv jpeg png webp gif

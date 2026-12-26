@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# Bluetooth menu in rofi, using bluetoothctl.
+# Bluetooth menu in hyprlauncher, using bluetoothctl.
 # Click a device to connect / pair it, click a connected one to disconnect or forget it.
 
-NOICON="element { children: [ element-text ]; }"
-menu() { rofi -dmenu -i -no-show-icons -theme-str "$NOICON" -p "$1" "${@:2}"; }
+menu() { hyprlauncher -m; }   # options on stdin, prints the chosen line
 notify() { command -v notify-send >/dev/null && notify-send -a bluetooth "$@"; }
 bt() { timeout "${BT_TIMEOUT:-10}" bluetoothctl "$@"; }
 
@@ -22,7 +21,7 @@ icon_for() {
 
 main() {
   if ! bt show | grep -q "Powered: yes"; then
-    case "$(printf '󰂯  Turn Bluetooth on\n' | menu 'bluetooth')" in
+    case "$(printf '󰂯  Turn Bluetooth on\n' | menu)" in
       *on) rfkill unblock bluetooth 2>/dev/null; bt power on >/dev/null && notify "Bluetooth on" ;;
     esac
     return
@@ -51,29 +50,26 @@ main() {
     for i in "${!states[@]}"; do [ "${states[$i]}" = "$want" ] && order+=("$i"); done
   done
 
-  local extra=$'󰑐  Scan for devices\n󰂲  Turn Bluetooth off\n󰒓  Advanced (bluetui)'
+  local extra=$'󰑐  Scan for devices\n󰂲  Turn Bluetooth off'
   local choice
-  choice=$( { for i in "${order[@]}"; do printf '%s\n' "${labels[$i]}"; done; printf '%s\n' "$extra"; } \
-            | menu 'bluetooth' -format i) || return
-  [ -z "$choice" ] && return
+  choice=$( { for i in "${order[@]}"; do printf '%s\n' "${labels[$i]}"; done; printf '%s\n' "$extra"; } | menu) || return
+  case "$choice" in
+    "") return ;;
+    *"Scan for devices")
+      notify "Scanning for 10 seconds…" "Put your device in pairing mode"
+      BT_TIMEOUT=12 bt --timeout 10 scan on >/dev/null 2>&1; main; return ;;
+    *"Turn Bluetooth off") bt power off >/dev/null && notify "Bluetooth off"; return ;;
+  esac
 
-  local n=${#order[@]}
-  if (( choice >= n )); then
-    case $(( choice - n )) in
-      0) notify "Scanning for 10 seconds…" "Put your device in pairing mode"
-         BT_TIMEOUT=12 bluetoothctl --timeout 10 scan on >/dev/null 2>&1; main ;;
-      1) bt power off >/dev/null && notify "Bluetooth off" ;;
-      2) kitty --class=tui.float bluetui & ;;
-    esac
-    return
-  fi
-
-  local i=${order[$choice]}
+  local i pick=""
+  for i in "${order[@]}"; do [ "${labels[$i]}" = "$choice" ] && { pick=$i; break; }; done
+  [ -n "$pick" ] || return
+  i=$pick
   local mac=${macs[$i]} name=${names[$i]} state=${states[$i]}
 
   case "$state" in
     connected)
-      case "$(printf '󰂲  Disconnect\n󰆴  Forget device\n' | menu "$name")" in
+      case "$(printf '󰂲  Disconnect\n󰆴  Forget device\n' | menu)" in
         *Disconnect) bt disconnect "$mac" >/dev/null && notify "Disconnected" "$name" ;;
         *Forget*)    bt remove "$mac" >/dev/null && notify "Forgot device" "$name" ;;
       esac ;;
@@ -88,7 +84,7 @@ main() {
         if bt connect "$mac" | grep -q "Connection successful"; then notify "Connected" "$name"
         else notify "Paired" "$name (connect it from the menu)"; fi
       else
-        notify -u critical "Pairing failed" "$name: try Advanced (bluetui) if it needs a PIN"
+        notify -u critical "Pairing failed" "$name: if it needs a PIN, use bluetoothctl in a terminal"
       fi ;;
   esac
 }

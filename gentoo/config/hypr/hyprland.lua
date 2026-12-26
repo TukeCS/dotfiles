@@ -42,6 +42,7 @@ hl.config({
 
 -- Set programs that you use
 local terminal    = "kitty --single-instance"  -- one process serves every window, so new ones open fast
+local fileManager = "thunar"
 local menu = "hyprlauncher"
 
 
@@ -56,9 +57,12 @@ local menu = "hyprlauncher"
 --
 hl.on("hyprland.start", function () 
    hl.exec_cmd("hyprpaper")
+   hl.exec_cmd("systemctl --user start hyprpolkitagent")  -- password popups for apps
+   hl.exec_cmd("dunst")  -- notifications
    hl.exec_cmd("waybar")
    hl.exec_cmd("hypridle")  -- auto-lock, see hypridle.conf
    hl.exec_cmd("hyprlauncher -d")  -- keep the launcher ready in the background
+   hl.exec_cmd("udiskie")  -- mounts USB drives under /run/media when plugged in
 end)
 
 
@@ -328,6 +332,7 @@ local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))
 -- Screenshots -> ~/Pictures/Screenshots/Screenshot_YYYY-MM-DD_HH-MM-SS.png (+ clipboard)

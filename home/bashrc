@@ -8,23 +8,12 @@
 alias ls='ls --color=auto'
 alias grep='grep --color=auto'
 # prompt: user (rust, bold) @host (dim) dir (light grey) ›   the › is grey, red after a failed command.
-# The rust is a true colour (the wallpaper's); the rest are terminal colour numbers from the Ghostty palette.
+# The rust is a true colour (the wallpaper's); the rest are terminal colour numbers.
 PS1='\[\e[1;38;2;200;200;204m\]\u\[\e[0;90m\]@\h \[\e[0;37m\]\w\[\e[0m\] \[\e[$(( $? ? 31 : 90 ))m\]›\[\e[0m\] '
 
-# man pages in colour (headings yellow, highlighted words blue: gruvbox-material via the Ghostty palette)
+# man pages in colour (headings yellow, highlighted words blue: gruvbox-material)
 export MANPAGER="less -R --use-color -Dd+y -Du+b"
 export MANROFFOPT="-P -c"
-# fastfetch that fits the terminal: full layout, compact layout, or compact with no logo
-_ff_cols() { local s; s=$(stty size 2>/dev/null) && echo "${s#* }" || echo 120; }
-fastfetch() {
-    if [ $# -gt 0 ]; then command fastfetch "$@"; return; fi
-    local cols; cols=$(_ff_cols)
-    local d=~/.config/fastfetch
-    if   (( cols >= 96 )); then command fastfetch
-    elif (( cols >= 62 )); then command fastfetch -c "$d/config-small.jsonc"
-    else                        command fastfetch -c "$d/config-small.jsonc" --logo none
-    fi
-}
 
-# Hermes Agent command
+# programs installed for this user (Zed, Claude)
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac

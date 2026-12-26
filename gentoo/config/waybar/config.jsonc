@@ -11,10 +11,13 @@
   "modules-center": ["clock"],
   "modules-right":  [
     "idle_inhibitor",
+    "custom/gpu",
+    "custom/fan",
     "cpu",
     "memory",
     "backlight",
     "pulseaudio",
+    "bluetooth",
     "network",
     "battery",
     "custom/power"
@@ -66,6 +69,22 @@
     "tooltip-format-deactivated": "Idle inhibitor: off"
   },
 
+  "custom/gpu": {
+    "exec": "~/.config/waybar/scripts/gpu-mode.sh",
+    "on-click": "~/.config/waybar/scripts/gpu-mode.sh menu",
+    "return-type": "json",
+    "interval": 30,
+    "signal": 9
+  },
+
+  "custom/fan": {
+    "exec": "~/.config/waybar/scripts/fan-profile.sh",
+    "on-click": "~/.config/waybar/scripts/fan-profile.sh next",
+    "return-type": "json",
+    "interval": 10,
+    "signal": 8
+  },
+
   "cpu": {
     "format": "<span color='#a0a0a5'>󰻠</span>  {usage}%",
     "interval": 3,
@@ -93,6 +112,17 @@
     "format-icons": { "headphone": "󰋋", "default": ["󰕿", "󰖀", "󰕾"] },
     "scroll-step": 5,
     "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+  },
+
+  "bluetooth": {
+    "format": "󰂯",
+    "format-off": "󰂲",
+    "format-disabled": "󰂲",
+    "format-connected": "󰂱 {device_alias}",
+    "format-connected-battery": "󰂱 {device_alias} {device_battery_percentage}%",
+    "tooltip-format-connected": "{device_enumerate}",
+    "tooltip-format-enumerate-connected": "{device_alias}",
+    "on-click": "~/.config/waybar/scripts/bt-menu.sh"
   },
 
   "network": {

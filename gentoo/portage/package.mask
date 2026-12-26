@@ -1,0 +1,2 @@
+# only the two ASUS tools below may come from this overlay (it also has its own mesa etc.)
+*/*::FireBurn

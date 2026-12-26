@@ -26,12 +26,25 @@ link "$here/config/waybar/config.jsonc"  .config/waybar/config.jsonc
 link "$here/config/waybar/scripts/power-menu.sh" .config/waybar/scripts/power-menu.sh
 # same files as before
 for f in hypridle hyprlauncher hyprlock hyprpaper hyprtoolkit; do link "$dot/config/hypr/$f.conf" ".config/hypr/$f.conf"; done
+for f in fan-profile gpu-mode bt-menu; do link "$dot/config/waybar/scripts/$f.sh" ".config/waybar/scripts/$f.sh"; done
 link "$dot/config/waybar/style.css"  .config/waybar/style.css
 link "$dot/config/kitty/kitty.conf"  .config/kitty/kitty.conf
+link "$dot/config/dunst/dunstrc"      .config/dunst/dunstrc
+for f in mpv.conf script-opts/osc.conf; do link "$dot/config/mpv/$f" ".config/mpv/$f"; done
+for v in 3.0 4.0; do for f in gtk.css settings.ini; do link "$dot/config/gtk-$v/$f" ".config/gtk-$v/$f"; done; done   # Thunar
 link "$dot/local/bin/screenshot"     .local/bin/screenshot
 link "$dot/local/share/icons/default/index.theme" .local/share/icons/default/index.theme
 link "$dot/home/bashrc"              .bashrc
 link "$dot/home/bash_profile"        .bash_profile
+
+# Firefox theme, in the profile Firefox actually uses
+ff=.config/mozilla/firefox; [ -f "$HOME/$ff/installs.ini" ] || ff=.mozilla/firefox
+prof="$(sed -n 's/^Default=//p' "$HOME/$ff/installs.ini" 2>/dev/null | head -n 1)"
+if [ -n "$prof" ] && [ -d "$HOME/$ff/$prof" ]; then
+  for f in user.js chrome/userChrome.css chrome/userContent.css; do link "$dot/firefox/$f" "$ff/$prof/$f"; done
+else
+  echo "Firefox: open it once, then rerun this for the theme" >&2
+fi
 
 wall="$HOME/Pictures/Wallpapers/current.png"
 if [ ! -e "$wall" ]; then

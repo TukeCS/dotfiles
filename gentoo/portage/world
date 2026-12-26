@@ -13,9 +13,24 @@ gui-apps/slurp
 gui-apps/wl-clipboard
 app-misc/brightnessctl
 media-sound/playerctl
-# sound (volume keys), Wi-Fi, font, cursor
+# sound (volume keys), Wi-Fi, Bluetooth, font, cursor
 media-video/pipewire
 media-video/wireplumber
 net-misc/networkmanager
+net-wireless/bluez
 media-fonts/nerdfonts
 x11-themes/bibata-xcursors
+# Rust (Zed uses its rust-analyzer; Zed itself is the official build in ~/.local)
+dev-lang/rust-bin
+# mounts USB drives when plugged in
+sys-fs/udiskie
+# notifications, password popups, files
+x11-misc/dunst
+sys-auth/hyprpolkitagent
+xfce-base/thunar
+# ASUS TUF: fan profiles, charge limit, GPU switching (from the FireBurn overlay)
+sys-power/asusctl
+sys-power/supergfxctl
+# video and audio, pictures
+media-video/mpv
+media-gfx/imv
