@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Step 2, as your user: link the configs. Files in the way go to ~/.dotfiles-backup/<date>/.
+#   ./link.sh --dry-run   show what would be linked
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; dot="$(dirname "$here")"
+[ "$(id -u)" != 0 ] || { echo "run this as your user, not root" >&2; exit 1; }
+dry=0; [ "${1:-}" = --dry-run ] && dry=1
+backup="$HOME/.dotfiles-backup/$(date +%Y-%m-%d_%H-%M-%S)"
+
+link() {   # source, destination under ~
+  local src="$1" dest="$HOME/$2"
+  [ -e "$src" ] || { echo "missing: $src" >&2; exit 1; }
+  [ "$(readlink -f "$dest" 2>/dev/null)" = "$src" ] && return
+  echo "~/$2"
+  [ "$dry" = 1 ] && return
+  mkdir -p "$(dirname "$dest")"
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    mkdir -p "$backup/$(dirname "$2")"; mv "$dest" "$backup/$2"
+  fi
+  ln -s "$src" "$dest"
+}
+
+# trimmed for Gentoo
+link "$here/config/hypr/hyprland.lua"    .config/hypr/hyprland.lua
+link "$here/config/waybar/config.jsonc"  .config/waybar/config.jsonc
+link "$here/config/waybar/scripts/power-menu.sh" .config/waybar/scripts/power-menu.sh
+# same files as before
+for f in hypridle hyprlauncher hyprlock hyprpaper hyprtoolkit; do link "$dot/config/hypr/$f.conf" ".config/hypr/$f.conf"; done
+link "$dot/config/waybar/style.css"  .config/waybar/style.css
+link "$dot/config/kitty/kitty.conf"  .config/kitty/kitty.conf
+link "$dot/local/bin/screenshot"     .local/bin/screenshot
+link "$dot/local/share/icons/default/index.theme" .local/share/icons/default/index.theme
+link "$dot/home/bashrc"              .bashrc
+link "$dot/home/bash_profile"        .bash_profile
+
+wall="$HOME/Pictures/Wallpapers/current.png"
+if [ ! -e "$wall" ]; then
+  echo "~/Pictures/Wallpapers/current.png"
+  [ "$dry" = 1 ] || install -Dm 644 "$here/wallpaper.png" "$wall"
+fi
+
+if [ "$dry" = 0 ] && command -v systemctl >/dev/null; then
+  systemctl --user enable pipewire.socket pipewire-pulse.socket wireplumber.service ||
+    echo "sound: rerun this after packages.sh" >&2
+fi
+echo "Done. Log in on a TTY and run: start-hyprland"

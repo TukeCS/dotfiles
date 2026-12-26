@@ -1,0 +1,21 @@
+# Hyprland itself
+gui-wm/hyprland
+gui-libs/xdg-desktop-portal-hyprland
+# started or bound in hyprland.lua
+x11-terms/kitty
+gui-apps/waybar
+gui-apps/hyprlauncher
+gui-apps/hyprpaper
+gui-apps/hyprlock
+gui-apps/hypridle
+gui-apps/grim
+gui-apps/slurp
+gui-apps/wl-clipboard
+app-misc/brightnessctl
+media-sound/playerctl
+# sound (volume keys), Wi-Fi, font, cursor
+media-video/pipewire
+media-video/wireplumber
+net-misc/networkmanager
+media-fonts/nerdfonts
+x11-themes/bibata-xcursors

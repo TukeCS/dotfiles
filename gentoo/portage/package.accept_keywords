@@ -1,0 +1,6 @@
+# hyproverlay only publishes testing keywords; it holds nothing but the Hypr* stack
+*/*::hyproverlay ~amd64
+dev-cpp/sdbus-c++ ~amd64
+app-misc/brightnessctl ~amd64
+media-fonts/nerdfonts ~amd64
+x11-themes/bibata-xcursors ~amd64

@@ -1,0 +1,15 @@
+*/* VIDEO_CARDS: -* amdgpu radeonsi
+# the plain systemd profile turns on very little, so the graphics stack asks for it here
+*/* wayland X opengl dbus alsa policykit -gtk -cups
+media-libs/freetype harfbuzz
+gui-wm/hyprland X systemd
+gui-libs/xdg-desktop-portal-hyprland systemd
+gui-apps/waybar backlight network pulseaudio wifi
+x11-terms/kitty wayland
+media-fonts/nerdfonts jetbrainsmono -nerdfontssymbolsonly
+# PipeWire as the sound server
+media-video/pipewire sound-server pipewire-alsa dbus
+app-misc/brightnessctl systemd
+net-misc/networkmanager -modemmanager -ppp
+# no LLVM: AMD cards use the ACO compiler; vulkan is for games and wgpu
+media-libs/mesa -llvm vulkan
