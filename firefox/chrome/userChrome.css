@@ -131,7 +131,7 @@
 #identity-icon-box, #identity-permission-box, .searchmode-switcher, #searchbar > * {
   border-radius: 3px !important;
 }
-::selection { background-color: #3a3a3a !important; color: #f2f2f2 !important; }
+::selection { background-color: #3d6fb4 !important; color: #ffffff !important; }
 
 /* buttons */
 toolbarbutton, .toolbarbutton-icon, .toolbarbutton-badge-stack, .toolbarbutton-text {

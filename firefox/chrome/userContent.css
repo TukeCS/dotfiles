@@ -80,7 +80,7 @@
     accent-color: var(--mono-accent) !important;
   }
   html, body { background-color: var(--mono-bg) !important; color: var(--mono-fg); }
-  ::selection { background-color: #3a3a3a !important; color: #f2f2f2 !important; }
+  ::selection { background-color: #3d6fb4 !important; color: #ffffff !important; }
   input, select, button, moz-input-search, moz-button, .category, search-textbox,
   #searchInput, .search-container { border-radius: 3px !important; }
 }
