@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Snapshots of the system (/, which includes /boot). /home is separate and never touched.
+#   rootsnap list               all snapshots
+#   rootsnap create [label]     make one now
+#   rootsnap rollback [name]    make a snapshot the system again; the current one is kept
+# Used by the emerge wrapper: drop <name>, prune, menu
+set -euo pipefail
+dir="${ROOTSNAP_DIR:-/.snapshots}"
+menu="${ROOTSNAP_MENU:-/boot/grub/snapshots.cfg}"
+keep=5   # only emerge-* snapshots are ever removed automatically
+
+die() { echo "rootsnap: $*" >&2; exit 1; }
+root_subvol() { findmnt -no FSROOT /; }
+snaps() { find "$dir" -mindepth 1 -maxdepth 1 -type d -name "$1" -printf '%f\n' | sort -t- -k2 -r; }
+check_name() {
+  [[ "$1" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] && [ -d "$dir/$1" ] || die "no such snapshot: $1"
+}
+[ "${1:-}" = list ] || [ -n "${ROOTSNAP_DIR:-}" ] || [ "$(id -u)" = 0 ] || die "run this with sudo"
+
+case "${1:-}" in
+  list) snaps '*' ;;
+
+  create)
+    [ "$(root_subvol)" = /@ ] || die "running from $(root_subvol), not /@"
+    label="${2:-manual}"; [[ "$label" =~ ^[A-Za-z0-9_]+$ ]] || die "label: letters and digits only"
+    name="$label-$(date +%Y-%m-%d-%H%M%S)"
+    btrfs subvolume snapshot / "$dir/$name" >&2   # writable, so GRUB can boot it
+    echo "$name"
+    [ "$label" = emerge ] || "$0" menu ;;
+
+  drop)
+    check_name "${2:-}"; [[ "$2" == emerge-* ]] || die "only removes emerge-* snapshots"
+    btrfs subvolume delete "$dir/$2" >/dev/null ;;
+
+  prune)
+    snaps 'emerge-*' | tail -n +$((keep + 1)) | while IFS= read -r s; do "$0" drop "$s"; done ;;
+
+  menu)   # GRUB entries for the writable snapshots
+    [ -n "${ROOTSNAP_DIR:-}" ] || [ "$(root_subvol)" = /@ ] || exit 0
+    uuid="$(findmnt -no UUID /)"; [ -n "$uuid" ] || die "no UUID for /"
+    new="$menu.new"; : > "$new"
+    while IFS= read -r s; do
+      [ "$(btrfs property get -ts "$dir/$s" ro)" = ro=false ] || continue
+      k="$(cd "$dir/$s/boot" && ls -v kernel-* 2>/dev/null | grep -v '\.old$' | tail -n 1)" || continue
+      v="${k#kernel-}"; b="/@snapshots/$s/boot"; initrd=
+      [ -f "$dir/$s/boot/initramfs-$v.img" ] || continue
+      [ -f "$dir/$s/boot/amd-uc.img" ] && initrd="$b/amd-uc.img "
+      cat >> "$new" <<EOF
+menuentry '$s' --class gentoo --class gnu-linux --class os {
+	load_video
+	set gfxpayload=keep
+	insmod gzio
+	insmod part_gpt
+	insmod btrfs
+	search --no-floppy --fs-uuid --set=root $uuid
+	linux $b/$k root=UUID=$uuid ro rootflags=subvol=@snapshots/$s
+	initrd $initrd$b/initramfs-$v.img
+}
+EOF
+    done < <(snaps '*')
+    grub-script-check "$new" || die "bad menu, keeping the old one"
+    mv "$new" "$menu" ;;
+
+  rollback)
+    name="${2:-}"
+    if [ -z "$name" ]; then
+      PS3="Go back to which one? "
+      select name in $(snaps '*'); do [ -n "$name" ] && break; done
+    fi
+    [ -n "$name" ] || exit 1
+    check_name "$name"
+    old="@before-rollback-$(date +%Y-%m-%d-%H%M%S)"
+    echo "The system becomes $name at the next boot. The current one is kept as $old. /home stays as it is."
+    read -rp "Continue? [y/N] " a; [[ "$a" == [yY] ]] || exit 1
+    top="$(mktemp -d)"; trap 'umount "$top" 2>/dev/null; rmdir "$top"' EXIT
+    mount -o subvolid=5 "UUID=$(findmnt -no UUID /)" "$top"
+    [ -d "$top/@" ] && [ -d "$top/@snapshots/$name" ] || die "unexpected subvolumes, nothing changed"
+    btrfs subvolume snapshot "$top/@snapshots/$name" "$top/@new" >/dev/null
+    # its own grub.cfg matches its own kernels; only the snapshot list is newer here
+    [ ! -f "$top/@/boot/grub/snapshots.cfg" ] || cp -a "$top/@/boot/grub/snapshots.cfg" "$top/@new/boot/grub/"
+    mv -T "$top/@" "$top/$old"
+    mv -T "$top/@new" "$top/@" || { mv -T "$top/$old" "$top/@"; die "failed, put back as it was"; }
+    echo "Done. Reboot now, and pick Gentoo in GRUB." ;;
+
+  *) sed -n '2,6p' "$0"; exit 1 ;;
+esac

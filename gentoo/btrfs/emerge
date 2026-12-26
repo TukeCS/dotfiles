@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# /usr/local/bin/emerge: found before /usr/bin/emerge, also by sudo.
+# As root: no sleep (lid, power menu, timers) while emerge runs, and a bootable snapshot of the
+# system from just before it. The snapshot is dropped again if no package changed.
+real=/usr/bin/emerge
+[ "$(id -u)" = 0 ] && [ -z "${EMERGE_WRAPPED:-}" ] || exec "$real" "$@"
+export EMERGE_WRAPPED=1
+
+# ends by itself when this script does, however that happens
+setsid -f systemd-inhibit --what=sleep:handle-lid-switch --who=emerge --why="emerge is running" \
+  --mode=block tail --pid=$$ -f /dev/null </dev/null >/dev/null 2>&1
+
+snap=1
+for a in "$@"; do
+  case "$a" in
+    --pretend|--search|--searchdesc|--sync|--info|--help|--version|--metadata|--regen|--fetchonly|--fetch-all-uri) snap=0 ;;
+    --*) ;;
+    -*[pshSVfF]*) snap=0 ;;
+  esac
+done
+
+packages() { stat -c '%n %Y' /var/db/pkg/*/* 2>/dev/null | sort | cksum; }
+name=
+if [ "$snap" = 1 ]; then
+  before="$(packages)"
+  name="$(rootsnap create emerge)" || { name=; echo "emerge: no snapshot this time, continuing" >&2; }
+fi
+
+trap : INT TERM   # Ctrl+C stops emerge; the cleanup below still runs
+"$real" "$@"; rc=$?
+
+if [ -n "$name" ]; then
+  if [ "$(packages)" = "$before" ]; then rootsnap drop "$name"
+  else echo "emerge: the system from before this is in GRUB as $name"; rootsnap prune; fi
+  rootsnap menu
+fi >&2
+exit "$rc"

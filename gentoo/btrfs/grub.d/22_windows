@@ -1,0 +1,11 @@
+#!/bin/sh
+# Windows only, started by the firmware itself (so BitLocker sees a normal boot).
+num="$(efibootmgr 2>/dev/null | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} Windows Boot Manager.*/\1/p' | head -n 1)"
+[ -n "$num" ] || exit 0
+cat <<EOF
+menuentry 'Windows' --class windows --class os {
+  if bootnext $num; then
+    reboot
+  fi
+}
+EOF

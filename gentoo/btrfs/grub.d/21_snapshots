@@ -1,0 +1,9 @@
+#!/bin/sh
+# Snapshots submenu; rootsnap keeps the list in snapshots.cfg up to date.
+cat <<'EOF'
+if [ -s ${prefix}/snapshots.cfg ]; then
+  submenu 'Gentoo snapshots' --class gentoo --class gnu-linux --class os {
+    source ${prefix}/snapshots.cfg
+  }
+fi
+EOF
