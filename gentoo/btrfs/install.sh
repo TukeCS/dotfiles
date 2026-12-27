@@ -17,7 +17,8 @@ add() {   # source, destination
 add "$here/rootsnap"            /usr/local/sbin/rootsnap
 add "$here/emerge"              /usr/local/bin/emerge
 add "$here/grub.d/21_snapshots" /etc/grub.d/21_snapshots
-add "$here/grub.d/22_windows"   /etc/grub.d/22_windows
+# 42_windows: a Windows entry that is already there; one is enough
+[ -e /etc/grub.d/42_windows ] || add "$here/grub.d/22_windows" /etc/grub.d/22_windows
 
 if ! grep -q '^GRUB_DISABLE_BOOTNEXT=' /etc/default/grub; then
   cp -a --backup=numbered /etc/default/grub /etc/default/grub.orig

@@ -38,6 +38,8 @@ case "${1:-}" in
   menu)   # GRUB entries for the writable snapshots
     [ -n "${ROOTSNAP_DIR:-}" ] || [ "$(root_subvol)" = /@ ] || exit 0
     uuid="$(findmnt -no UUID /)"; [ -n "$uuid" ] || die "no UUID for /"
+    # same kernel options as the normal entry
+    args="$(. /etc/default/grub; echo "${GRUB_CMDLINE_LINUX:-} ${GRUB_CMDLINE_LINUX_DEFAULT:-}")"
     new="$menu.new"; : > "$new"
     while IFS= read -r s; do
       [ "$(btrfs property get -ts "$dir/$s" ro)" = ro=false ] || continue
@@ -53,7 +55,7 @@ menuentry '$s' --class gentoo --class gnu-linux --class os {
 	insmod part_gpt
 	insmod btrfs
 	search --no-floppy --fs-uuid --set=root $uuid
-	linux $b/$k root=UUID=$uuid ro rootflags=subvol=@snapshots/$s
+	linux $b/$k root=UUID=$uuid ro rootflags=subvol=@snapshots/$s $args
 	initrd $initrd$b/initramfs-$v.img
 }
 EOF

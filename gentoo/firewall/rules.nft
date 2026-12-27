@@ -1,0 +1,27 @@
+# Firewall: nothing gets in unless this machine asked for it. Outgoing is not limited.
+# Installed as /var/lib/nftables/rules-save. After editing, run firewall/install.sh again.
+table inet filter {
+	chain input {
+		type filter hook input priority filter; policy drop;
+
+		iifname "lo" accept
+		ct state vmap { established : accept, related : accept, invalid : drop }
+
+		# ping, and what IPv6 needs to work at all
+		icmp type echo-request limit rate 10/second accept
+		icmpv6 type echo-request limit rate 10/second accept
+		icmpv6 type { nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert, mld-listener-query } accept
+
+		# addresses from the router (DHCP)
+		udp sport 67 udp dport 68 accept
+		ip6 saddr fe80::/10 udp sport 547 udp dport 546 accept
+
+		# open something: remove the # in front
+		# tcp dport 22 accept                                              # ssh
+		# udp dport 27031-27036 accept                                     # Steam Remote Play and
+		# tcp dport { 27036, 27037 } accept                                # game transfers on the LAN
+		# udp dport 5353 accept                                            # find devices (mDNS, .local)
+
+		counter comment "dropped"
+	}
+}
