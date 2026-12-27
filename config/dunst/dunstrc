@@ -9,7 +9,7 @@
     frame_width = 1
     corner_radius = 10
     separator_height = 0
-    icon_theme = breeze-dark
+    icon_theme = Papirus-Dark
     enable_recursive_icon_lookup = true
     max_icon_size = 48
     format = "<b>%s</b>\n%b"

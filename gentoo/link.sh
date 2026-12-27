@@ -55,6 +55,18 @@ if [ ! -e "$wall" ]; then
   [ "$dry" = 1 ] || install -Dm 644 "$here/wallpaper.png" "$wall"
 fi
 
+# dark mode for every app: GTK on Wayland and the desktop portal read these, not settings.ini
+if [ "$dry" = 0 ] && command -v dconf >/dev/null; then
+  i=/org/gnome/desktop/interface
+  dconf write $i/color-scheme "'prefer-dark'"
+  dconf write $i/gtk-theme    "'adw-gtk3-dark'"
+  dconf write $i/icon-theme   "'Papirus-Dark'"
+  dconf write $i/cursor-theme "'Bibata-Modern-Classic'"
+  dconf write $i/cursor-size  24
+  dconf write $i/font-name    "'Adwaita Sans 11'"
+  dconf write $i/monospace-font-name "'JetBrainsMono Nerd Font 11'"
+fi
+
 if [ "$dry" = 0 ] && command -v systemctl >/dev/null; then
   systemctl --user enable pipewire.socket pipewire-pulse.socket wireplumber.service ||
     echo "sound: rerun this after packages.sh" >&2

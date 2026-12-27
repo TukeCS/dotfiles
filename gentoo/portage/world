@@ -34,3 +34,9 @@ sys-power/supergfxctl
 # video and audio, pictures
 media-video/mpv
 media-gfx/imv
+# dark theme: GTK theme that takes the colours in gtk.css, icons, font, and the "prefer dark" setting apps read
+x11-themes/adw-gtk3
+x11-themes/papirus-icon-theme
+media-fonts/adwaita-fonts
+gnome-base/gsettings-desktop-schemas
+sys-apps/xdg-desktop-portal-gtk
